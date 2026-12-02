@@ -22,7 +22,7 @@ export default function OpenGraphImage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="https://www.alasalicustomjewelry.ca/images/logo.png"
-          alt="Al-Asali Jewelry Studio"
+          alt="Al-Asali Custom Jewelry"
           width={600}
           height={211}
           style={{ objectFit: 'contain', marginBottom: '48px' }}
