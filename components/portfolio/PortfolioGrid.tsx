@@ -10,8 +10,10 @@ import { ChevronLeft, ChevronRight, X, ArrowRight, Images } from 'lucide-react'
 function buildSanitySrc(url: string | undefined, width: number): string | undefined {
   if (!url) return url
   if (/cdn\.sanity\.io/.test(url)) {
-    const sep = url.includes('?') ? '&' : '?'
-    return `${url}${sep}w=${width}&auto=format&q=75`
+    // Start from the bare asset URL. The loader's URL already carries ?w=800,
+    // and Sanity honours the first w it sees, so appending another one left
+    // every thumbnail at 800px wide whatever size the browser asked for.
+    return `${url.split('?')[0]}?w=${width}&auto=format&fit=max&q=75`
   }
   return url
 }
@@ -306,6 +308,7 @@ export default function PortfolioGrid({ items, categories: rawCategories }: Prop
                       sizes={CARD_SIZES}
                       alt={item.name}
                       loading={i < 6 ? 'eager' : 'lazy'}
+                      fetchPriority={i === 0 ? 'high' : undefined}
                       decoding="async"
                       className="aspect-square w-full object-cover transition-transform duration-700 ease-jewel group-hover:scale-[1.05]"
                     />
@@ -317,7 +320,8 @@ export default function PortfolioGrid({ items, categories: rawCategories }: Prop
                     )}
                   </span>
                 </button>
-                <h3 className="mt-3 px-1 font-heading text-lg leading-snug text-umber transition-colors group-hover:text-gold-deep sm:text-xl">{item.name}</h3>
+                {/* h2: these names follow the page's h1 directly, so no heading level is skipped */}
+                <h2 className="mt-3 px-1 font-heading text-lg leading-snug text-umber transition-colors group-hover:text-gold-deep sm:text-xl">{item.name}</h2>
               </li>
             )
           })}

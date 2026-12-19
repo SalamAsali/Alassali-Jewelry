@@ -42,10 +42,10 @@ export default function MadeInToronto({ chains, accents }: { chains: [Img, Img];
 
           {/* Desktop: photos set at the corners of the wordmark, like pieces on the bench */}
           <div className="pointer-events-none absolute inset-0 hidden lg:block">
-            <div className={`${frame} drift-a absolute left-[-10%] top-[-26%] w-[18%] rotate-[-4deg]`}>
+            <div className={`${frame} drift-a absolute left-[-5%] top-[-26%] w-[18%] rotate-[-4deg] xl:left-[-10%]`}>
               <Pic src={chains[0].src} alt={chains[0].altWide ?? chains[0].alt} sizes="220px" className="aspect-[3/4] h-auto w-full rounded-[18px] object-cover" />
             </div>
-            <div className={`${frame} drift-b absolute right-[-10%] top-[-30%] w-[19%] rotate-[3deg]`}>
+            <div className={`${frame} drift-b absolute right-[-5%] top-[-30%] w-[19%] rotate-[3deg] xl:right-[-10%]`}>
               <Pic src={chains[1].src} alt={chains[1].altWide ?? chains[1].alt} sizes="230px" className="aspect-[3/4] h-auto w-full rounded-[18px] object-cover object-[70%_center]" />
             </div>
             <div className={`${frame} drift-c absolute bottom-[-27%] right-[9%] w-[12.5%]`}>

@@ -103,7 +103,8 @@ export default async function MasterJewelerPage({
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
               {work.map((w, i) => (
                 <div key={w.id} className={`overflow-hidden rounded-[22px] border border-gold/25 bg-ink-800 p-1 ${i % 2 === 1 ? 'translate-y-6' : ''}`}>
-                  <SanityPicture src={w.src} alt={w.name} sizes="(min-width: 1024px) 220px, 45vw" className="aspect-[4/5] h-auto w-full rounded-[18px] object-cover" />
+                  {/* The first row is on screen at once on a phone: load it eagerly so the page's largest image is not held back. */}
+                  <SanityPicture src={w.src} alt={w.name} priority={i < 2} sizes="(min-width: 1024px) 220px, 45vw" className="aspect-[4/5] h-auto w-full rounded-[18px] object-cover" />
                 </div>
               ))}
             </div>
