@@ -350,7 +350,8 @@ export function WorkRail({ photos, href }: { photos: WorkPhoto[]; href: string }
   if (photos.length < 2) return null
   return (
     <section className="surface-paper pb-6 pt-2" aria-label="Recent work">
-      <div className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 sm:gap-4 sm:px-8 lg:px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))]">
+      {/* scroll-padding = side padding: the first photo keeps its left margin and nothing snaps on load */}
+      <div className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-pl-5 px-5 pb-4 sm:gap-4 sm:scroll-pl-8 sm:px-8 lg:scroll-pl-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))] lg:px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))]">
         {photos.map((p) => (
           <Link
             key={p.id}

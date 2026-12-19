@@ -175,9 +175,9 @@ export default async function CityPage({ params }: Props) {
               </div>
               <div className="space-y-2">
                 {HOURS.map((h) => (
-                  <div key={h.days} className="flex justify-between gap-4 border-b border-white/10 pb-2 text-sm">
-                    <span className="font-medium text-[#F7F2E8]">{h.days}</span>
-                    <span className={h.time === 'Closed' ? 'italic text-mist-400' : 'text-mist-300'}>{h.time}</span>
+                  <div key={h.days} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-white/10 pb-2 text-sm">
+                    <span className="whitespace-nowrap font-medium text-[#F7F2E8]">{h.days}</span>
+                    <span className={`whitespace-nowrap tabular-nums ${h.time === 'Closed' ? 'italic text-mist-400' : 'text-mist-300'}`}>{h.time}</span>
                   </div>
                 ))}
               </div>

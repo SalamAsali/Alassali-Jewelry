@@ -151,6 +151,8 @@ export default function LocationsPage() {
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <Link href={loc.cta.href} className="btn-ink">
                       {loc.cta.label}
+                      {/* Says where the link goes for screen readers and crawlers; the button still reads "Learn More". */}
+                      <span className="sr-only"> about our {loc.name} studio</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                     <a href={loc.mapUrl} target="_blank" rel="nofollow noopener noreferrer" className="btn-ghost-dark">

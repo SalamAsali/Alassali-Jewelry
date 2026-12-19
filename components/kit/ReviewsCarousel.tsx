@@ -194,7 +194,12 @@ export default function ReviewsCarousel({
 
       <div
         ref={scrollRef}
-        className="scrollbar-hide mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-5 pb-2 sm:px-8 lg:px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))]"
+        // scroll-padding matches the side padding, so the first card is already
+        // on a snap point and nothing moves on load. With no scroll-padding (and
+        // smooth scrolling on this element) the row glided 20px into place as the
+        // page painted; Chrome counts that as scrolling and stops measuring
+        // Largest Contentful Paint, which left these pages with no LCP at all.
+        className="scrollbar-hide mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-pl-5 px-5 pb-2 sm:scroll-pl-8 sm:px-8 lg:scroll-pl-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))] lg:px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))]"
         tabIndex={0}
         aria-label="Google reviews"
       >
