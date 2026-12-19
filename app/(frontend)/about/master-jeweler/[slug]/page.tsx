@@ -4,8 +4,9 @@ import {
   MapPin, GraduationCap, Hammer, Scroll, Diamond, Sparkles, Star, ArrowRight,
   Phone, Mail,
 } from 'lucide-react'
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
+import { getCoverPerType } from '@/lib/work'
+import SanityPicture from '@/components/kit/SanityPicture'
+import { Ornament } from '@/components/kit/SectionHeader'
 import { SITE_CONFIG, MASTER_JEWELER } from '@/lib/seo/siteConfig'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
@@ -21,6 +22,13 @@ const FALLBACK_BIO = [
 const FALLBACK_SEO_TITLE = 'Mohammad Al-Asali | Master Jeweler & Founder | Al-Asali Jewelry Toronto'
 const FALLBACK_SEO_DESCRIPTION =
   'Meet Mohammad Al-Asali, master jeweler and founder of Al-Asali Jewelry Studio in Toronto. George Brown College Jewelry Arts graduate, practicing since 2017.'
+
+// Built ahead of time and refreshed hourly (or on CMS publish).
+export const revalidate = 3600
+
+export function generateStaticParams() {
+  return [{ slug: MASTER_JEWELER.slug }]
+}
 
 export async function generateMetadata({
   params,
@@ -63,113 +71,132 @@ export default async function MasterJewelerPage({
     { name, url: `${SITE_CONFIG.url}/about/master-jeweler/${slug}` },
   ])
 
+  const covers = await getCoverPerType()
+  const work = (['engagement-rings', 'grillz', 'pendants', 'chains'] as const)
+    .map((t) => covers[t])
+    .filter((w): w is NonNullable<typeof w> => Boolean(w))
+
+  const specialties = [
+    { icon: Diamond, title: 'Bespoke Engagement Rings', body: "Solitaire, halo, three-stone, vintage, designed around each couple's story. GIA-graded naturals or IGI-certified lab-grown diamonds." },
+    { icon: Sparkles, title: 'Custom Grillz', body: 'Real gold, real diamonds. Single tooth to full sets, VS to VVS clarity, all hand-set in Toronto. No cubic zirconia, ever.' },
+    { icon: Scroll, title: 'Arabic Calligraphy Jewelry', body: 'Allah pendants, Ayat al-Kursi, Bismillah, custom Arabic name pendants and rings, crafted with authentic letter forms and balanced proportions.' },
+    { icon: Hammer, title: 'Heirloom Resets', body: 'Carefully remove stones from family pieces and set them into new bespoke designs, preserving sentiment while modernizing the look.' },
+    { icon: Star, title: 'Custom Gold Chains', body: 'Solid gold Cuban, rope, franco, figaro, and box chains. Built to exact gram weight specifications, never hollow.' },
+    { icon: Diamond, title: 'Diamond Setting', body: 'Prong, bezel, channel, pavé, flush, and tension settings. Every stone hand-set and tightened before the piece leaves the studio.' },
+  ]
+
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden">
-      <DotPattern />
-      <DiamondPattern className="text-white" />
+    <div className="overflow-x-clip">
+      {/* HERO */}
+      <section className="surface-ink grain relative overflow-hidden">
+        <div className="wrap grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-12">
+          <header className="lg:col-span-7">
+            <p className="mb-6 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
+              <Hammer className="h-4 w-4" aria-hidden="true" />
+              <span>{title}</span>
+            </p>
+            <h1 className="display-metal font-heading text-[clamp(3.2rem,11vw,6.5rem)] leading-[0.95]">{name}</h1>
+            <p className="mt-7 max-w-2xl font-accent text-2xl italic leading-snug text-mist-200 sm:text-[1.9rem]">{tagline}</p>
+          </header>
+          {work.length >= 2 && (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
+              {work.map((w, i) => (
+                <div key={w.id} className={`overflow-hidden rounded-[22px] border border-gold/25 bg-ink-800 p-1 ${i % 2 === 1 ? 'translate-y-6' : ''}`}>
+                  <SanityPicture src={w.src} alt={w.name} sizes="(min-width: 1024px) 220px, 45vw" className="aspect-[4/5] h-auto w-full rounded-[18px] object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-20 md:py-28 space-y-20">
-        {/* HERO */}
-        <header className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 mb-5">
-            <Hammer className="w-4 h-4 text-glacier-grey" />
-            <span className="text-xs uppercase tracking-widest text-glacier-grey font-medium">{title}</span>
+      {/* BIO + CREDENTIALS */}
+      <section className="surface-paper py-20 sm:py-28">
+        <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="space-y-6 text-lg leading-[1.85] text-umber-700 lg:col-span-7">
+            {bioParagraphs.map((p, i) => (
+              <p key={i} className={i === 0 ? 'text-xl leading-[1.75] text-umber sm:text-[1.35rem]' : ''}>{p}</p>
+            ))}
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-5" style={{ fontFamily: 'var(--font-heading)' }}>
-            {name}
-          </h1>
-          <p className="text-xl text-stone leading-relaxed">{tagline}</p>
-        </header>
 
-        {/* BIO */}
-        <section className="max-w-3xl mx-auto space-y-5 text-stone leading-relaxed">
-          {bioParagraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </section>
-
-        {/* CREDENTIALS */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8">
-            <GraduationCap className="w-8 h-8 text-glacier-grey mb-4" />
-            <h2 className="text-xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Education
-            </h2>
-            <ul className="space-y-2 text-stone text-sm">
-              <li>
-                <span className="text-white font-medium">George Brown College</span>
-                <br />
-                Jewelry Arts Program, Diploma
-              </li>
-            </ul>
+          <div className="lg:col-span-5">
+            <div className="space-y-4 lg:sticky lg:top-[calc(var(--header-h)+40px)]">
+              <div className="card-paper p-7">
+                <GraduationCap className="mb-4 h-7 w-7 text-gold-deep" aria-hidden="true" />
+                <h2 className="font-heading text-2xl text-umber">Education</h2>
+                <ul className="mt-3 space-y-2 text-sm text-umber-600">
+                  <li>
+                    <span className="font-semibold text-umber">George Brown College</span>
+                    <br />
+                    Jewelry Arts Program, Diploma
+                  </li>
+                </ul>
+              </div>
+              <div className="rounded-2xl bg-ink p-7 text-mist">
+                <Hammer className="mb-4 h-7 w-7 text-gold" aria-hidden="true" />
+                <h2 className="font-heading text-2xl text-[#F7F2E8]">Experience</h2>
+                <ul className="mt-4 space-y-3 border-l border-gold/30 pl-5 text-sm text-mist-300">
+                  <li className="relative before:absolute before:-left-[25px] before:top-1.5 before:h-2 before:w-2 before:rotate-45 before:bg-gold">
+                    <span className="font-semibold text-[#F7F2E8]">Practicing since 2017</span>
+                  </li>
+                  <li className="relative before:absolute before:-left-[25px] before:top-1.5 before:h-2 before:w-2 before:rotate-45 before:bg-gold">
+                    <span className="font-semibold text-[#F7F2E8]">Al-Asali Jewelry Studio</span>, Founder &amp; Master Jeweler (Toronto, 2020–present)
+                  </li>
+                  <li className="relative before:absolute before:-left-[25px] before:top-1.5 before:h-2 before:w-2 before:rotate-45 before:bg-gold">
+                    Hundreds of bespoke pieces handcrafted for GTA clients
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8">
-            <Hammer className="w-8 h-8 text-glacier-grey mb-4" />
-            <h2 className="text-xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Experience
-            </h2>
-            <ul className="space-y-2 text-stone text-sm">
-              <li><span className="text-white font-medium">Practicing since 2017</span></li>
-              <li><span className="text-white font-medium">Al-Asali Jewelry Studio</span>, Founder &amp; Master Jeweler (Toronto, 2020–present)</li>
-              <li>Hundreds of bespoke pieces handcrafted for GTA clients</li>
-            </ul>
-          </div>
-        </section>
+        </div>
+      </section>
 
-        {/* SPECIALTIES */}
-        <section>
-          <h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-10" style={{ fontFamily: 'var(--font-heading)' }}>
-            Specialties
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { icon: Diamond, title: 'Bespoke Engagement Rings', body: "Solitaire, halo, three-stone, vintage, designed around each couple's story. GIA-graded naturals or IGI-certified lab-grown diamonds." },
-              { icon: Sparkles, title: 'Custom Grillz', body: 'Real gold, real diamonds. Single tooth to full sets, VS to VVS clarity, all hand-set in Toronto. No cubic zirconia, ever.' },
-              { icon: Scroll, title: 'Arabic Calligraphy Jewelry', body: 'Allah pendants, Ayat al-Kursi, Bismillah, custom Arabic name pendants and rings, crafted with authentic letter forms and balanced proportions.' },
-              { icon: Hammer, title: 'Heirloom Resets', body: 'Carefully remove stones from family pieces and set them into new bespoke designs, preserving sentiment while modernizing the look.' },
-              { icon: Star, title: 'Custom Gold Chains', body: 'Solid gold Cuban, rope, franco, figaro, and box chains. Built to exact gram weight specifications, never hollow.' },
-              { icon: Diamond, title: 'Diamond Setting', body: 'Prong, bezel, channel, pavé, flush, and tension settings. Every stone hand-set and tightened before the piece leaves the studio.' },
-            ].map(({ icon: Icon, title: specTitle, body }) => (
-              <div key={specTitle} className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-5">
-                <Icon className="w-7 h-7 text-glacier-grey mb-3" />
-                <h3 className="text-white font-bold text-sm mb-2">{specTitle}</h3>
-                <p className="text-stone text-xs leading-relaxed">{body}</p>
+      {/* SPECIALTIES */}
+      <section className="surface-ink grain relative overflow-hidden py-20 sm:py-28">
+        <div className="wrap">
+          <div className="mx-auto mb-14 max-w-3xl text-center">
+            <Ornament className="mb-5 text-gold" />
+            <h2 className="h-section">Specialties</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {specialties.map(({ icon: Icon, title: specTitle, body }) => (
+              <div key={specTitle} className="card-ink reveal p-7">
+                <Icon className="mb-5 h-7 w-7 text-gold" aria-hidden="true" />
+                <h3 className="font-heading text-2xl text-[#F7F2E8]">{specTitle}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-mist-300">{body}</p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* LOCATION + CTA */}
-        <section className="bg-charcoal/40 border border-glacier-grey/20 rounded-2xl p-8 md:p-12 text-center max-w-3xl mx-auto">
-          <MapPin className="w-8 h-8 text-glacier-grey mx-auto mb-4" />
-          <h2 className="text-2xl md:text-3xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-            Book a Free Consultation
-          </h2>
-          <p className="text-stone text-sm mb-6">
-            Every custom project starts with a free consultation, virtually via Zoom, phone, or message, or in-person in Toronto by appointment. Mohammad leads every initial consultation personally.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 text-sm mb-6">
-            <a href={`tel:${SITE_CONFIG.phone}`} className="inline-flex items-center gap-2 text-glacier-grey hover:text-glacier-grey-light">
-              <Phone className="w-4 h-4" /> {SITE_CONFIG.phoneDisplay}
-            </a>
-            <span className="text-stone">·</span>
-            <a href={`mailto:${SITE_CONFIG.email}`} className="inline-flex items-center gap-2 text-glacier-grey hover:text-glacier-grey-light">
-              <Mail className="w-4 h-4" /> {SITE_CONFIG.email}
-            </a>
+      {/* LOCATION + CTA */}
+      <section className="surface-paper py-20 sm:py-28">
+        <div className="wrap">
+          <div className="mx-auto max-w-3xl rounded-[32px] border border-paper-300 bg-paper-50 p-8 text-center shadow-[0_40px_80px_-60px_rgba(27,24,21,0.6)] sm:p-12">
+            <MapPin className="mx-auto mb-5 h-8 w-8 text-gold-deep" aria-hidden="true" />
+            <h2 className="font-heading text-4xl text-umber sm:text-5xl">Book a Free Consultation</h2>
+            <p className="mx-auto mt-4 max-w-xl text-umber-600">
+              Every custom project starts with a free consultation, virtually via Zoom, phone, or message, or in-person in Toronto by appointment. Mohammad leads every initial consultation personally.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3 text-sm">
+              <a href={`tel:${SITE_CONFIG.phone}`} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-paper-300 px-5 text-umber hover:border-gold-deep">
+                <Phone className="h-4 w-4 text-gold-deep" aria-hidden="true" /> {SITE_CONFIG.phoneDisplay}
+              </a>
+              <span className="hidden self-center text-umber-500 sm:inline" aria-hidden="true">·</span>
+              <a href={`mailto:${SITE_CONFIG.email}`} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-paper-300 px-5 text-umber hover:border-gold-deep">
+                <Mail className="h-4 w-4 text-gold-deep" aria-hidden="true" /> {SITE_CONFIG.email}
+              </a>
+            </div>
+            <NextLink href="/custom-form" className="btn-gold mt-8">
+              Start Your Custom Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </NextLink>
           </div>
-          <NextLink
-            href="/custom-form"
-            className="inline-flex items-center gap-2 bg-glacier-grey text-white px-8 py-3 rounded-lg font-bold text-sm uppercase tracking-wide hover:bg-glacier-grey-light transition-all"
-          >
-            Start Your Custom Project <ArrowRight className="w-4 h-4" />
-          </NextLink>
-        </section>
+        </div>
+      </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
-        />
-      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
     </div>
   )
 }

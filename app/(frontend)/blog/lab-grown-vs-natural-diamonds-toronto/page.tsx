@@ -54,6 +54,7 @@ export default function Page() {
       category="Diamonds"
       coverImage={COVER}
       coverImageAlt={COVER_ALT}
+      faq={faq}
       relatedLinks={[
         { label: 'Custom Engagement Rings in Toronto', href: '/custom-engagement-rings' },
         { label: 'Custom Engagement Ring Cost Guide', href: '/blog/custom-engagement-ring-cost-toronto-2026' },

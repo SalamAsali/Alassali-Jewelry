@@ -1,11 +1,10 @@
-import { getFooter, logoUrl } from '@/lib/getGlobals'
-import FooterClient from '@/components/Footer'
+import { getFooter } from '@/lib/getGlobals'
+import SiteFooter from '@/components/site/SiteFooter'
 
 export async function Footer() {
   const data = await getFooter()
   return (
-    <FooterClient
-      logoUrl={logoUrl(data?.logo)}
+    <SiteFooter
       tagline={data?.tagline}
       phone={data?.phone}
       email={data?.email}

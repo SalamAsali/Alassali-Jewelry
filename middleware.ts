@@ -1,6 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import type { NextFetchEvent, NextRequest } from 'next/server'
 
 // --- Prism (Trakkr) AI-crawler optimization ---------------------------------
 // When an AI crawler (GPTBot, ClaudeBot, PerplexityBot, …) requests a page we
@@ -94,21 +94,18 @@ async function prismOptimize(request: NextRequest): Promise<NextResponse | null>
 }
 
 // --- Clerk authentication ----------------------------------------------------
+// Clerk only runs where it is needed: the account area, the API routes that
+// read the signed-in user (/api/inquiries), and Clerk's own endpoints. Public
+// pages never touch auth, so a Clerk key problem can never again put Googlebot
+// into a handshake/noindex loop, and preview builds (Clerk dev keys) serve
+// public pages directly instead of bouncing through the dev-browser handshake.
 const isProtectedRoute = createRouteMatcher(['/account(.*)'])
 // The login page lives under /account but must stay public, otherwise
 // redirecting unauthenticated users to it would loop.
 const isAuthPage = createRouteMatcher(['/account/login(.*)'])
+const needsClerk = createRouteMatcher(['/account(.*)', '/api(.*)', '/trpc(.*)', '/__clerk(.*)'])
 
-export default clerkMiddleware(async (auth, req) => {
-  // AI-crawler optimization runs first, but only on public pages — protected
-  // /account routes have no crawlable content and should go straight to auth.
-  if (!isProtectedRoute(req)) {
-    const optimized = await prismOptimize(req)
-    if (optimized) {
-      return optimized
-    }
-  }
-
+const withClerk = clerkMiddleware(async (auth, req) => {
   if (isProtectedRoute(req) && !isAuthPage(req)) {
     const { userId } = await auth()
     // Redirect logged-out visitors (and crawlers) to the sign-in page with a
@@ -119,6 +116,18 @@ export default clerkMiddleware(async (auth, req) => {
     }
   }
 })
+
+export default async function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (needsClerk(req)) {
+    return withClerk(req, event)
+  }
+  // Public pages: AI-crawler optimization only (unchanged behaviour).
+  const optimized = await prismOptimize(req)
+  if (optimized) {
+    return optimized
+  }
+  return NextResponse.next()
+}
 
 export const config = {
   matcher: [

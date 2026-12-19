@@ -54,6 +54,7 @@ export default function Page() {
       category="Grillz"
       coverImage={COVER}
       coverImageAlt={COVER_ALT}
+      faq={faq}
       relatedLinks={[
         { label: 'Custom Grillz in Toronto', href: '/custom-grillz' },
         { label: 'Custom Gold Chains in Toronto', href: '/custom-chains' },

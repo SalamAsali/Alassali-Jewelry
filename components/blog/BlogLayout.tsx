@@ -1,17 +1,9 @@
-import { ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import NextLink from 'next/link'
-import { ArrowRight, Calendar, Hammer } from 'lucide-react'
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
-import BlogSidebar from '@/components/blog/BlogSidebar'
+import { ArrowRight, Calendar, Hammer, ChevronRight } from 'lucide-react'
+import BlogToc from '@/components/blog/BlogToc'
+import FaqList from '@/components/kit/FaqList'
 import { MASTER_JEWELER } from '@/lib/seo/siteConfig'
-
-const CATEGORY_COLORS: Record<string, string> = {
-  'Engagement Rings': 'bg-rose-gold/10 text-rose-gold border-rose-gold/30',
-  'Grillz': 'bg-glacier-grey/10 text-glacier-grey-light border-glacier-grey/30',
-  'Diamonds': 'bg-stone/10 text-stone border-stone/30',
-  'Heritage': 'bg-taupe/10 text-taupe border-taupe/30',
-}
 
 type Props = {
   title: string
@@ -23,6 +15,64 @@ type Props = {
   coverImageAlt?: string
   children: ReactNode
   relatedLinks?: { label: string; href: string }[]
+  /** The post's FAQ (the same list its FAQPage schema is built from). */
+  faq?: { q: string; a: string }[]
+}
+
+/**
+ * Same src (the URL Google Images knows), plus resized versions through the
+ * Next.js image endpoint so phones never download the 1–2 MB original PNG.
+ */
+export function responsiveStatic(src: string, widths = [640, 828, 1080, 1200, 1920]) {
+  return widths.map((w) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75 ${w}w`).join(', ')
+}
+
+const textOf = (node: ReactNode): string => {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (isValidElement(node)) return textOf((node.props as { children?: ReactNode }).children)
+  return ''
+}
+
+/** Old redirecting slugs (/custom-grillz) → the live -toronto pages, no extra hop. */
+const directHref = (href: string) =>
+  /^\/custom-[a-z-]+$/.test(href) && !/-(toronto|oakville|form)$/.test(href) ? `${href}-toronto` : href
+
+/**
+ * Walk the article body once on the server:
+ *  - every h2 gets the id it has always had (section-0, section-1, …; Google
+ *    shows "jump to" links to these), so the contents list works without JS;
+ *  - every <img> gets lazy loading and a responsive srcset, keeping its src.
+ */
+function prepareBody(children: ReactNode) {
+  const toc: { id: string; text: string }[] = []
+  let h2 = 0
+  const enhanceImg = (el: ReactElement): ReactElement => {
+    const p = el.props as Record<string, unknown> & { children?: ReactNode }
+    if (el.type === 'img' && typeof p.src === 'string' && p.src.startsWith('/')) {
+      return cloneElement(el as ReactElement<Record<string, unknown>>, {
+        loading: 'lazy',
+        decoding: 'async',
+        srcSet: responsiveStatic(p.src),
+        sizes: '(min-width: 1024px) 720px, 92vw',
+      })
+    }
+    if (p && p.children && typeof el.type === 'string') {
+      return cloneElement(el as ReactElement<Record<string, unknown>>, {}, Children.map(p.children, (c) => (isValidElement(c) ? enhanceImg(c) : c)))
+    }
+    return el
+  }
+  const body = Children.map(children, (child) => {
+    if (!isValidElement(child)) return child
+    if (child.type === 'h2') {
+      const id = ((child.props as { id?: string }).id as string) || `section-${h2}`
+      h2 += 1
+      toc.push({ id, text: textOf((child.props as { children?: ReactNode }).children) })
+      return cloneElement(child as ReactElement<Record<string, unknown>>, { id })
+    }
+    return enhanceImg(child)
+  })
+  return { body, toc, h2Count: h2 }
 }
 
 export default function BlogLayout({
@@ -35,111 +85,153 @@ export default function BlogLayout({
   coverImageAlt,
   children,
   relatedLinks,
+  faq,
 }: Props) {
   const formattedDate = new Date(datePublished).toLocaleDateString('en-CA', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
-  const categoryClass = category ? (CATEGORY_COLORS[category] ?? 'bg-glacier-grey/10 text-glacier-grey border-glacier-grey/30') : null
+  const { body, toc, h2Count } = prepareBody(children)
+  const faqId = `section-${h2Count}`
+  const tocItems = faq && faq.length ? [...toc, { id: faqId, text: 'Frequently Asked Questions' }] : toc
 
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden">
-      <DotPattern />
-      <DiamondPattern className="text-white" />
+    <div className="relative">
+      {/* Reading progress — CSS scroll timeline, no script */}
+      <style>{`
+        @supports (animation-timeline: scroll()) {
+          .read-progress { animation: read-grow linear both; animation-timeline: scroll(root); }
+          @keyframes read-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        }
+      `}</style>
+      <div aria-hidden="true" className="read-progress fixed left-0 right-0 top-[var(--header-h)] z-40 h-[2px] origin-left scale-x-0 bg-gold" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-20 md:py-24 flex gap-12">
-        <article className="flex-1 min-w-0 max-w-3xl">
-          <header className="mb-10 pb-8 border-b border-glacier-grey/20">
+      <header className="surface-ink grain relative overflow-hidden">
+        <div className="wrap relative pb-16 pt-14 sm:pb-20 sm:pt-20">
+          <div className="max-w-4xl">
             {/* Breadcrumb */}
-            <div className="flex flex-wrap items-center gap-4 text-xs text-glacier-grey mb-5">
-              <NextLink href="/" className="hover:text-white transition-colors">Home</NextLink>
-              <span>·</span>
-              <NextLink href="/blog" className="hover:text-white transition-colors uppercase tracking-widest">Blog</NextLink>
-              {category && <><span>·</span><span className="uppercase tracking-widest">{category}</span></>}
-            </div>
+            <nav aria-label="Breadcrumb" className="mb-7">
+              <ol className="flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-mist-400">
+                <li><NextLink href="/" className="hover:text-gold-light">Home</NextLink></li>
+                <li aria-hidden="true"><ChevronRight className="h-3 w-3" /></li>
+                <li><NextLink href="/blog" className="hover:text-gold-light">Blog</NextLink></li>
+                {category && (
+                  <>
+                    <li aria-hidden="true"><ChevronRight className="h-3 w-3" /></li>
+                    <li className="text-mist-200">{category}</li>
+                  </>
+                )}
+              </ol>
+            </nav>
 
-            {/* Category badge */}
-            {category && categoryClass && (
-              <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full border mb-4 tracking-wider uppercase ${categoryClass}`}>
+            {category && (
+              <span className="mb-5 inline-block rounded-full border border-gold/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-light">
                 {category}
               </span>
             )}
 
-            <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-lg text-stone leading-relaxed mb-6">{subtitle}</p>
-            )}
+            <h1 className="font-heading text-4xl leading-[1.06] text-[#F7F2E8] sm:text-5xl lg:text-[3.6rem]">{title}</h1>
+            {subtitle && <p className="mt-6 max-w-3xl text-lg leading-relaxed text-mist-300 sm:text-xl">{subtitle}</p>}
 
             {/* Metadata row */}
-            <div className="flex flex-wrap items-center gap-4 text-xs text-stone">
-              <span className="inline-flex items-center gap-1.5">
-                <Hammer className="w-3.5 h-3.5 text-glacier-grey" />
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-mist-300">
+              <span className="inline-flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold/15">
+                  <Hammer className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+                </span>
                 By {MASTER_JEWELER.name}, Master Jeweler
               </span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-glacier-grey" />
+                <Calendar className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                 {formattedDate}
               </span>
               {readingMinutes != null && (
                 <>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{readingMinutes} min read</span>
                 </>
               )}
             </div>
-          </header>
+          </div>
+        </div>
+      </header>
 
-          {/* Cover image */}
-          {coverImage && (
-            <div className="mb-10 rounded-xl overflow-hidden border border-glacier-grey/20">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={coverImage}
-                alt={coverImageAlt ?? title}
-                width={1920}
-                height={1080}
-                className="w-full h-auto"
-              />
+      <div className="surface-paper">
+        <div className="wrap grid gap-12 pb-20 pt-0 lg:grid-cols-12 lg:gap-16 lg:pb-28">
+          <article className="min-w-0 lg:col-span-8">
+            {/* Cover image */}
+            {coverImage && (
+              <div className="-mt-8 mb-12 overflow-hidden rounded-[28px] border border-paper-300 bg-paper-50 shadow-[0_40px_80px_-50px_rgba(27,24,21,0.6)] sm:-mt-10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={coverImage}
+                  srcSet={responsiveStatic(coverImage)}
+                  sizes="(min-width: 1280px) 800px, (min-width: 1024px) 66vw, 92vw"
+                  alt={coverImageAlt ?? title}
+                  width={1920}
+                  height={1080}
+                  fetchPriority="high"
+                  className="h-auto w-full"
+                />
+              </div>
+            )}
+
+            <div className="prose-blog" data-blog-content>
+              {body}
+
+              {faq && faq.length > 0 && (
+                <>
+                  <h2 id={faqId}>Frequently Asked Questions</h2>
+                  <div className="not-prose mt-2">
+                    <FaqList items={faq} tone="paper" questionAs="h3" />
+                  </div>
+                </>
+              )}
             </div>
-          )}
 
-          <div className="prose-blog text-stone leading-relaxed space-y-6" data-blog-content>
-            {children}
-          </div>
+            <div className="mt-14 flex items-center gap-5 rounded-3xl border border-paper-300 bg-paper-50 p-6">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-gold-light">
+                <Hammer className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-heading text-xl text-umber">{MASTER_JEWELER.name}</p>
+                <p className="text-sm text-umber-600">{MASTER_JEWELER.jobTitle}</p>
+              </div>
+              <NextLink href={`/about/master-jeweler/${MASTER_JEWELER.slug}`} className="link-arrow ml-auto hidden shrink-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-gold-ink hover:text-umber sm:inline-flex">
+                Read Mohammad’s story <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </NextLink>
+            </div>
 
-          {relatedLinks && relatedLinks.length > 0 && (
-            <aside className="mt-14 pt-10 border-t border-glacier-grey/20">
-              <h2 className="text-sm uppercase tracking-widest text-glacier-grey font-medium mb-5">Related</h2>
-              <ul className="space-y-2">
-                {relatedLinks.map((link) => (
-                  <li key={link.href}>
-                    <NextLink
-                      href={link.href}
-                      className="inline-flex items-center gap-2 text-white hover:text-glacier-grey transition-colors"
-                    >
-                      {link.label} <ArrowRight className="w-3.5 h-3.5" />
-                    </NextLink>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
+            {relatedLinks && relatedLinks.length > 0 && (
+              <aside className="mt-12">
+                <h2 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">Related</h2>
+                <ul className="grid gap-3 sm:grid-cols-3">
+                  {relatedLinks.map((link) => (
+                    <li key={link.href}>
+                      <NextLink
+                        href={directHref(link.href)}
+                        className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-paper-300 bg-paper-50 p-5 text-umber transition-all hover:-translate-y-0.5 hover:border-gold/50"
+                      >
+                        <span className="font-heading text-lg leading-snug">{link.label}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-gold-deep transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </NextLink>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
 
-          <div className="mt-14 pt-10 border-t border-glacier-grey/20 text-center">
-            <NextLink
-              href="/custom-form"
-              className="inline-flex items-center gap-2 bg-glacier-grey text-white px-8 py-3 rounded-lg font-bold text-sm uppercase tracking-wide hover:bg-glacier-grey-light transition-all"
-            >
-              Start Your Custom Project <ArrowRight className="w-4 h-4" />
-            </NextLink>
-          </div>
-        </article>
+            <div className="mt-14 text-center">
+              <NextLink href="/custom-form" className="btn-gold">
+                Start Your Custom Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </NextLink>
+            </div>
+          </article>
 
-        <BlogSidebar />
+          <BlogToc items={tocItems} />
+        </div>
       </div>
     </div>
   )

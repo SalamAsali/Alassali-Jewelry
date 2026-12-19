@@ -54,6 +54,7 @@ export default function Page() {
       category="Heritage"
       coverImage={COVER}
       coverImageAlt={COVER_ALT}
+      faq={faq}
       relatedLinks={[
         { label: 'Custom Pendants in Toronto', href: '/custom-pendants' },
         { label: 'Custom Wedding Bands in Toronto', href: '/custom-wedding-bands' },

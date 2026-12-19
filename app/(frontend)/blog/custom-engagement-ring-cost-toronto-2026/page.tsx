@@ -54,6 +54,7 @@ export default function Page() {
       category="Engagement Rings"
       coverImage={COVER}
       coverImageAlt={COVER_ALT}
+      faq={faq}
       relatedLinks={[
         { label: 'Custom Engagement Rings in Toronto', href: '/custom-engagement-rings' },
         { label: 'Custom Wedding Bands in Toronto', href: '/custom-wedding-bands' },

@@ -1,12 +1,14 @@
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
-import FaqAccordion, { FaqAccordionCategory } from '@/components/faq/FaqAccordion'
+import type { FaqAccordionCategory } from '@/components/faq/FaqAccordion'
+import FaqExplorer from '@/components/faq/FaqExplorer'
+import { Ornament } from '@/components/kit/SectionHeader'
 import { getFaq } from '@/lib/getFaq'
 import JsonLd from '@/components/seo/JsonLd'
 import { buildFaqSchema, buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 
-export const dynamic = 'force-dynamic'
+// Built ahead of time and refreshed hourly (or on CMS publish) instead of
+// rendered on every request.
+export const revalidate = 3600
 
 const FALLBACK_HEADING = 'Frequently Asked Questions'
 const FALLBACK_INTRO = 'Everything you need to know about our jewelry, services, and policies'
@@ -87,32 +89,18 @@ export default async function FAQPage() {
           { name: 'FAQ', url: `${SITE_CONFIG.url}/faq` },
         ]),
       ]} />
-      <div className="relative bg-soft-black text-white py-24 overflow-hidden">
-        <DotPattern />
-        <DiamondPattern className="text-white" />
-        <div className="section-container relative z-10">
-          <div className="text-center">
-            <h1
-              className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6"
-              style={{
-                fontFamily: 'var(--font-heading)',
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #8B7D6B 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              {heading}
-            </h1>
-            <p className="text-lg text-stone max-w-3xl mx-auto whitespace-pre-line">{intro}</p>
-          </div>
+      <section className="surface-ink grain relative overflow-hidden">
+        <div className="wrap py-20 text-center sm:py-28">
+          <Ornament className="mb-6 text-gold" />
+          <h1 className="display-metal mx-auto max-w-4xl font-heading text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">{heading}</h1>
+          <p className="mx-auto mt-6 max-w-3xl whitespace-pre-line text-lg text-mist-300">{intro}</p>
         </div>
-      </div>
-      <div className="bg-white py-24">
-        <div className="section-container max-w-4xl">
-          <FaqAccordion data={data} />
+      </section>
+      <section className="surface-paper py-16 sm:py-24">
+        <div className="wrap">
+          <FaqExplorer data={data} />
         </div>
-      </div>
+      </section>
     </>
   )
 }

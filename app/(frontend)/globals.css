@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap');
+/* Fonts are self-hosted through next/font (app/fonts.ts); the Google Fonts
+   @import that used to sit here blocked rendering on every page. */
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +7,7 @@
 
 @layer base {
   :root {
-    /* Colors */
+    /* Original palette (still used by the account area and chain catalog) */
     --ivory: #FFFFF0;
     --off-white: #FAFAF8;
     --warm-white: #F5F5F0;
@@ -21,111 +22,207 @@
     --soft-beige: #E8E3D9;
     --stone: #D4CFC5;
 
-    /* Typography */
-    --font-heading: 'Cormorant Garamond', serif;
-    --font-body: 'Inter', sans-serif;
-    --font-accent: 'Playfair Display', serif;
+    /* 2026 palette */
+    --ink: #0C0B0A;
+    --ink-800: #12110F;
+    --ink-700: #191714;
+    --paper: #FAF7F0;
+    --gold: #C9A45E;
+    --gold-light: #E2C68D;
+    --gold-deep: #8A6A2C;
+
+    /* Typography — next/font variables, with the old family names as fallbacks */
+    --font-heading: var(--font-cormorant), 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-body: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-accent: var(--font-cormorant-italic), 'Cormorant Garamond', Georgia, serif;
 
     /* Semantic */
     --success: #4A7C59;
     --error: #8B4049;
     --warning: #B8956A;
     --info: #6B7C8B;
+
+    /* Header height, used for anchor offsets */
+    --header-h: 68px;
+
+    interpolate-size: allow-keywords;
   }
-  
+
   * {
     @apply border-stone;
   }
-  
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-[#FFFFF0] text-[#2C2C2C];
+    @apply bg-paper text-umber;
     font-family: var(--font-body);
     font-size: 16px;
-    line-height: 1.625;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     color: var(--deep-charcoal);
+    font-weight: 600;
+    /* Only the 600 face is loaded; never fake a bold. */
+    font-synthesis: none;
+    text-wrap: balance;
   }
 
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: rgba(201, 164, 94, 0.35);
+    color: inherit;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 10px;
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
-  ::-webkit-scrollbar-track {
-    background: var(--off-white);
-  }
+  /* Custom scrollbar (desktop) */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: #b9ad97; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-deep); }
 
-  ::-webkit-scrollbar-thumb {
-    background: var(--taupe);
-    border-radius: 5px;
+  /* Native disclosure: animate open/close where the browser supports it,
+     open instantly elsewhere. The content is always in the HTML. */
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition: block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.35s allow-discrete;
   }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--glacier-grey);
-  }
+  details[open]::details-content { block-size: auto; }
 }
 
 @layer components {
-  /* Button styles */
+  /* ---------- layout ---------- */
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-10;
+  }
+
+  /* ---------- type ---------- */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-body text-[11px] font-medium uppercase tracking-eyebrow;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: 1px solid currentColor;
+    flex: none;
+  }
+  .display-metal {
+    background: linear-gradient(176deg, #ffffff 8%, #efe6d3 46%, #a8957a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #efe6d3;
+  }
+  .h-section {
+    @apply font-heading text-[2.15rem] leading-[1.08] sm:text-5xl lg:text-[3.4rem];
+    letter-spacing: -0.01em;
+  }
+  .h-card {
+    @apply font-heading text-xl leading-tight sm:text-[1.4rem];
+  }
+  .lede {
+    @apply text-base leading-relaxed sm:text-lg;
+  }
+
+  /* ---------- surfaces ---------- */
+  .surface-ink {
+    @apply bg-ink text-mist;
+    background-image:
+      radial-gradient(1200px 500px at 85% -10%, rgba(201, 164, 94, 0.07), transparent 60%),
+      radial-gradient(900px 420px at -10% 110%, rgba(201, 164, 94, 0.05), transparent 60%);
+  }
+  .surface-ink h1, .surface-ink h2, .surface-ink h3, .surface-ink h4 { color: #F7F2E8; }
+  .surface-paper { @apply bg-paper text-umber; }
+  .surface-paper-2 { @apply bg-paper-200 text-umber; }
+
+  .card-ink {
+    @apply rounded-2xl border border-white/[0.08] bg-ink-700/70;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .card-paper {
+    @apply rounded-2xl border border-paper-300 bg-paper-50;
+    box-shadow: 0 1px 0 rgba(27, 24, 21, 0.03), 0 18px 40px -28px rgba(27, 24, 21, 0.25);
+  }
+  .hairline-gold { border-color: rgba(201, 164, 94, 0.32); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-[13px] font-semibold uppercase tracking-[0.14em] transition-all duration-300 ease-jewel;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-ink hover:bg-gold-light;
+    box-shadow: 0 10px 30px -12px rgba(201, 164, 94, 0.55);
+  }
+  .btn-ghost-light {
+    @apply btn border border-white/25 text-white hover:border-gold hover:text-gold-light;
+  }
+  .btn-ghost-dark {
+    @apply btn border border-umber/25 text-umber hover:border-gold-deep hover:text-gold-deep;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-mist hover:bg-ink-600;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 font-medium transition-all duration-300;
+  }
+  .link-arrow:hover { gap: 0.6rem; }
+
+  /* ---------- legacy (account area, chain catalog) ---------- */
   .btn-primary {
     @apply bg-[#8E9196] text-[#0A0A0A] px-8 py-3.5 rounded-lg font-medium transition-all duration-300;
     @apply hover:bg-[#A3A7AC] hover:shadow-lg focus:ring-2 focus:ring-[#8E9196] focus:ring-offset-2;
   }
-
   .btn-secondary {
     @apply border-2 border-[#2C2C2C] text-[#2C2C2C] px-8 py-3.5 rounded-lg font-medium transition-all duration-300;
     @apply hover:bg-[#2C2C2C] hover:text-white focus:ring-2 focus:ring-[#2C2C2C] focus:ring-offset-2;
   }
-
   .btn-ghost {
     @apply text-[#2C2C2C] px-8 py-3.5 rounded-lg font-medium transition-all duration-300;
     @apply hover:bg-[#E8E3D9] focus:ring-2 focus:ring-[#8B7D6B] focus:ring-offset-2;
   }
-
-  /* Product card */
   .product-card {
     @apply bg-white rounded-lg overflow-hidden transition-all duration-300;
     @apply hover:shadow-xl;
   }
-
-  /* Input styles */
   .input-field {
     @apply w-full px-4 py-3 rounded-lg border border-[#D4CFC5] bg-white;
     @apply focus:border-[#8E9196] focus:ring-2 focus:ring-[#8E9196] focus:ring-opacity-20;
     @apply transition-all duration-200 outline-none;
   }
-
-  /* Trust badge */
   .trust-badge {
     @apply flex items-center gap-2 text-sm text-[#8B7D6B];
   }
-
-  /* Section container */
-  .section-container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
-
-  /* Heading styles */
   .heading-hero {
     @apply text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight leading-tight;
     font-family: var(--font-heading);
   }
-
   .heading-section {
     @apply text-2xl sm:text-3xl lg:text-4xl font-normal leading-snug;
     font-family: var(--font-heading);
   }
-
   .heading-subsection {
     @apply text-xl sm:text-2xl font-medium leading-snug;
     font-family: var(--font-heading);
@@ -133,87 +230,142 @@
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
 
-  /* Hide scrollbar but allow scrolling */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
 
   .gradient-hero {
     background: linear-gradient(180deg, #FFFFF0 0%, #F5F5F0 50%, #E8E3D9 100%);
   }
-
   .gradient-gold {
     background: linear-gradient(135deg, #A3A7AC 0%, #8E9196 100%);
   }
 
-  /* Blog typography — used by components/blog/BlogLayout.tsx children */
+  /* Fine grain over dark sections, drawn once as an inline SVG. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Diamond-lattice texture (replaces the old random-position SVG pattern,
+     which rendered differently on server and client). */
+  .lattice {
+    background-image:
+      linear-gradient(45deg, rgba(201, 164, 94, 0.06) 1px, transparent 1px),
+      linear-gradient(-45deg, rgba(201, 164, 94, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Scroll reveal (see components/kit/RevealObserver.tsx). Content is visible
+     unless JS has confirmed the element is below the fold. */
+  .reveal-armed {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  .reveal-armed.reveal-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .no-scroll { overflow: hidden; }
+
+  /* Blog typography — used by components/blog/BlogLayout.tsx children.
+     Articles now sit on a light reading surface. */
+  .prose-blog { color: #3A342D; font-size: 1.0625rem; line-height: 1.8; }
   .prose-blog h2 {
-    @apply text-2xl md:text-3xl font-bold text-white mt-10 mb-4;
+    @apply text-[1.85rem] md:text-[2.15rem] leading-tight mt-14 mb-4;
     font-family: var(--font-heading);
+    color: #1B1815;
+    scroll-margin-top: calc(var(--header-h) + 24px);
   }
   .prose-blog h3 {
-    @apply text-xl md:text-2xl font-bold text-white mt-8 mb-3;
+    @apply text-xl md:text-2xl mt-9 mb-3;
     font-family: var(--font-heading);
+    color: #1B1815;
   }
-  .prose-blog p {
-    @apply text-stone leading-relaxed mb-5;
-  }
+  .prose-blog p { @apply mb-5; }
   .prose-blog a {
-    @apply text-glacier-grey hover:text-glacier-grey-light underline underline-offset-2;
+    color: #6E5321;
+    text-decoration: underline;
+    text-decoration-color: rgba(138, 106, 44, 0.45);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
   }
-  .prose-blog strong {
-    @apply text-white font-semibold;
+  .prose-blog a:hover { color: #1B1815; text-decoration-color: currentColor; }
+  .prose-blog strong { color: #1B1815; font-weight: 600; }
+  .prose-blog ul { @apply space-y-2.5 my-6 pl-1; list-style: none; }
+  .prose-blog ul > li { position: relative; padding-left: 1.5rem; }
+  .prose-blog ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.72em;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: 1px solid #8A6A2C;
   }
-  .prose-blog ul {
-    @apply space-y-2 my-5 list-disc pl-5 text-stone;
-  }
-  .prose-blog ol {
-    @apply space-y-2 my-5 list-decimal pl-5 text-stone;
-  }
-  .prose-blog table {
-    @apply w-full my-6 text-sm border-collapse;
-  }
+  .prose-blog ol { @apply space-y-3 my-6 pl-6; list-style: decimal; }
+  .prose-blog ol > li::marker { color: #8A6A2C; font-weight: 600; }
+  .prose-blog table { @apply w-full my-8 text-sm border-collapse; }
   .prose-blog th {
-    @apply text-left p-3 text-glacier-grey text-xs uppercase tracking-wider font-semibold border-b border-glacier-grey/30;
+    @apply text-left p-3 text-xs uppercase tracking-wider font-semibold;
+    color: #6E5321;
+    border-bottom: 1px solid #D9CEB8;
   }
-  .prose-blog td {
-    @apply p-3 text-stone border-b border-glacier-grey/10;
-  }
+  .prose-blog td { @apply p-3; border-bottom: 1px solid #E8E0D0; color: #3A342D; }
   .prose-blog blockquote {
-    @apply border-l-4 border-glacier-grey/40 pl-5 italic text-stone my-6;
+    @apply pl-5 italic my-8;
+    border-left: 2px solid #C9A45E;
+    font-family: var(--font-accent);
+    font-size: 1.35rem;
+    color: #3A342D;
   }
+  .prose-blog .not-prose { border-color: #E8E0D0; }
 }
 
-/* Diamond animations */
+
+/* Kept for the paused chain catalog and the form page backdrop */
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-
 @keyframes orbit {
   0% { transform: rotate(0deg) translateX(180px) rotate(0deg); }
   100% { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
 }
-
 @keyframes orbit-mobile {
   0% { transform: rotate(0deg) translateX(100px) rotate(0deg); }
   100% { transform: rotate(360deg) translateX(100px) rotate(-360deg); }
 }
-
 @keyframes float {
   0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
   50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
 }
-
 @keyframes float-slow {
   0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.4; }
   50% { transform: translateY(-30px) rotate(90deg); opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
