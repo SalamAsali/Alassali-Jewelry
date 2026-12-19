@@ -54,6 +54,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Every in-page jump clears the sticky header. Targets on pages with a
+       second sticky bar add only the bar's height with scroll-margin-top. */
     scroll-padding-top: calc(var(--header-h) + 16px);
     -webkit-text-size-adjust: 100%;
   }
@@ -170,7 +172,7 @@
 
   /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-[13px] font-semibold uppercase tracking-[0.14em] transition-all duration-300 ease-jewel;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-[13px] font-semibold uppercase leading-tight tracking-[0.1em] transition-all duration-300 ease-jewel sm:px-7 sm:tracking-[0.14em];
   }
   .btn-gold {
     @apply btn bg-gold text-ink hover:bg-gold-light;
@@ -290,7 +292,8 @@
     @apply text-[1.85rem] md:text-[2.15rem] leading-tight mt-14 mb-4;
     font-family: var(--font-heading);
     color: #1B1815;
-    scroll-margin-top: calc(var(--header-h) + 24px);
+    /* html already pads anchor jumps by the header height + 16px */
+    scroll-margin-top: 8px;
   }
   .prose-blog h3 {
     @apply text-xl md:text-2xl mt-9 mb-3;
@@ -321,13 +324,14 @@
   }
   .prose-blog ol { @apply space-y-3 my-6 pl-6; list-style: decimal; }
   .prose-blog ol > li::marker { color: #8A6A2C; font-weight: 600; }
-  .prose-blog table { @apply w-full my-8 text-sm border-collapse; }
+  .prose-blog table { @apply w-full my-8 text-[13px] border-collapse sm:text-sm; }
   .prose-blog th {
-    @apply text-left p-3 text-xs uppercase tracking-wider font-semibold;
+    @apply text-left p-2 text-[11px] uppercase tracking-wider font-semibold sm:p-3 sm:text-xs;
     color: #6E5321;
     border-bottom: 1px solid #D9CEB8;
   }
-  .prose-blog td { @apply p-3; border-bottom: 1px solid #E8E0D0; color: #3A342D; }
+  /* Long cell text may break anywhere so a three-column table still fits a 320px phone. */
+  .prose-blog td { @apply p-2 sm:p-3; border-bottom: 1px solid #E8E0D0; color: #3A342D; overflow-wrap: anywhere; }
   .prose-blog blockquote {
     @apply pl-5 italic my-8;
     border-left: 2px solid #C9A45E;

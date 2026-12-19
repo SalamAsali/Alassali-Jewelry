@@ -23,7 +23,7 @@ const rows: Row[] = [
  */
 export default function NaturalVsLab({ id }: { id?: string }) {
   return (
-    <section id={id} className="surface-ink grain relative scroll-mt-[136px] overflow-hidden py-20 sm:py-28">
+    <section id={id} className="surface-ink grain relative scroll-mt-[36px] overflow-hidden py-20 sm:py-28">
       <div className="wrap">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="h-section">Natural vs Lab-Grown Diamonds</h2>

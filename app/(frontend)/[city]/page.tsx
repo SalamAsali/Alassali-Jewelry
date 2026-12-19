@@ -9,11 +9,24 @@ import { fetchGoogleReviews } from '@/lib/reviews/googlePlaces'
 import { SITE_CONFIG, OAKVILLE_LOCATION } from '@/lib/seo/siteConfig'
 import { getCoverPerType } from '@/lib/work'
 import SanityPicture from '@/components/kit/SanityPicture'
+import CategoryGlyph from '@/components/kit/CategoryGlyph'
 import MapFacade from '@/components/kit/MapFacade'
 import Reviews from '@/components/kit/Reviews'
 import CtaBand from '@/components/kit/CtaBand'
 import { Ornament } from '@/components/kit/SectionHeader'
 import { DiamondLines } from '@/components/home/HomeHero'
+
+// Line icon per service, for the tile shown when a category has no photo yet.
+const SERVICE_ICONS: Record<string, string> = {
+  'engagement-rings': '/images/icons/engagement-rings.svg',
+  'wedding-bands': '/images/icons/bridal-bands.svg',
+  rings: '/images/icons/rings.svg',
+  pendants: '/images/icons/pendants.svg',
+  chains: '/images/icons/chains.svg',
+  earrings: '/images/icons/earrings.svg',
+  bracelets: '/images/icons/bracelets.svg',
+  grillz: '/images/icons/grillz.svg',
+}
 
 type Props = { params: Promise<{ city: string }> }
 
@@ -179,7 +192,7 @@ export default async function CityPage({ params }: Props) {
         <div className="wrap">
           <div className="mx-auto mb-14 max-w-3xl text-center">
             <Ornament className="mb-5 text-gold" />
-            <h2 className="h-section">Why Choose Al-Asali in {loc.name}</h2>
+            <h2 className="h-section">Why Choose <span className="whitespace-nowrap">Al-Asali</span> in {loc.name}</h2>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -223,7 +236,7 @@ export default async function CityPage({ params }: Props) {
                         className="h-full w-full object-cover opacity-80 transition-all duration-700 ease-jewel group-hover:scale-105 group-hover:opacity-100"
                       />
                     ) : (
-                      <div className="lattice h-full w-full bg-ink-700" />
+                      <CategoryGlyph icon={SERVICE_ICONS[svc.formType] ?? '/images/icons/rings.svg'} tone="ink" />
                     )}
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" aria-hidden="true" />

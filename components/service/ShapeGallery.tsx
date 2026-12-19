@@ -205,7 +205,7 @@ export default function ShapeGallery({
   id?: string
 }) {
   return (
-    <section id={id} className="surface-paper scroll-mt-[136px] py-20 sm:py-28">
+    <section id={id} className="surface-paper scroll-mt-[36px] py-20 sm:py-28">
       <div className="wrap">
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <h2 className="h-section text-umber lg:col-span-6">{heading}</h2>

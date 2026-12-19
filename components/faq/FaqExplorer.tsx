@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import type { FaqAccordionCategory } from './FaqAccordion'
+import { nb } from '@/components/kit/nb'
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
@@ -28,8 +29,8 @@ export default function FaqExplorer({ data }: { data: FaqAccordionCategory[] }) 
   const total = data.reduce((n, c) => n + c.questions.length, 0)
 
   return (
-    <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-      <aside className="lg:col-span-4">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+      <aside className="min-w-0 lg:col-span-4">
         <div className="lg:sticky lg:top-[calc(var(--header-h)+40px)]">
           <label htmlFor="faq-search" className="sr-only">Search the FAQ</label>
           <div className="relative">
@@ -75,14 +76,14 @@ export default function FaqExplorer({ data }: { data: FaqAccordionCategory[] }) 
         </div>
       </aside>
 
-      <div className="space-y-14 lg:col-span-8">
+      <div className="min-w-0 space-y-14 lg:col-span-8">
         {data.map((category) => {
           const visible = matches ? category.questions.filter((x) => matches.has(x.id)) : category.questions
           return (
             <section
               key={category.category}
               id={slug(category.category)}
-              className={`scroll-mt-[calc(var(--header-h)+32px)] ${visible.length === 0 ? 'hidden' : ''}`}
+              className={`scroll-mt-2 ${visible.length === 0 ? 'hidden' : ''}`}
             >
               <h2 className="mb-4 font-heading text-4xl text-umber">{category.category}</h2>
               <div className="divide-y divide-paper-300 border-y border-paper-300">
@@ -93,7 +94,7 @@ export default function FaqExplorer({ data }: { data: FaqAccordionCategory[] }) 
                     open={matches ? matches.has(faq.id) : undefined}
                   >
                     <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 outline-none transition-colors hover:text-gold-deep">
-                      <span className="font-heading text-[1.25rem] leading-snug text-umber group-hover:text-inherit sm:text-[1.35rem]">{faq.question}</span>
+                      <span className="font-heading text-[1.25rem] leading-snug text-umber group-hover:text-inherit sm:text-[1.35rem]">{nb(faq.question)}</span>
                       <span
                         aria-hidden="true"
                         className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-deep/40 text-gold-deep transition-all duration-300 group-open:rotate-45 group-open:border-gold group-open:bg-gold group-open:text-ink"

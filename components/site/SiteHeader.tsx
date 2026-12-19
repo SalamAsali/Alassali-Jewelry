@@ -247,6 +247,7 @@ export default function SiteHeader() {
             <Link
               href="/account"
               rel="nofollow"
+              prefetch={false}
               className="hidden h-11 w-11 items-center justify-center rounded-full text-mist transition-colors hover:bg-white/5 hover:text-gold-light md:inline-flex"
               title="My Account"
               aria-label="My Account"
@@ -326,6 +327,7 @@ export default function SiteHeader() {
               <Link
                 href="/account"
                 rel="nofollow"
+                prefetch={false}
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-[56px] items-center gap-3 text-sm text-mist-300"
               >

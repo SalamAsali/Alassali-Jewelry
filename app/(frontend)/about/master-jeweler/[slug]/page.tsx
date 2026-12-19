@@ -7,6 +7,7 @@ import {
 import { getCoverPerType } from '@/lib/work'
 import SanityPicture from '@/components/kit/SanityPicture'
 import { Ornament } from '@/components/kit/SectionHeader'
+import { nb } from '@/components/kit/nb'
 import { SITE_CONFIG, MASTER_JEWELER } from '@/lib/seo/siteConfig'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
@@ -96,7 +97,7 @@ export default async function MasterJewelerPage({
               <span>{title}</span>
             </p>
             <h1 className="display-metal font-heading text-[clamp(3.2rem,11vw,6.5rem)] leading-[0.95]">{name}</h1>
-            <p className="mt-7 max-w-2xl font-accent text-2xl italic leading-snug text-mist-200 sm:text-[1.9rem]">{tagline}</p>
+            <p className="mt-7 max-w-2xl font-accent text-2xl italic leading-snug text-mist-200 sm:text-[1.9rem]">{nb(tagline)}</p>
           </header>
           {work.length >= 2 && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
@@ -115,7 +116,7 @@ export default async function MasterJewelerPage({
         <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="space-y-6 text-lg leading-[1.85] text-umber-700 lg:col-span-7">
             {bioParagraphs.map((p, i) => (
-              <p key={i} className={i === 0 ? 'text-xl leading-[1.75] text-umber sm:text-[1.35rem]' : ''}>{p}</p>
+              <p key={i} className={i === 0 ? 'text-xl leading-[1.75] text-umber sm:text-[1.35rem]' : ''}>{nb(p)}</p>
             ))}
           </div>
 

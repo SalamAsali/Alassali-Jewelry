@@ -83,7 +83,7 @@ export default function ProcessTimeline({ steps }: { steps: ProcessStep[] }) {
                 className={`group relative flex gap-5 rounded-3xl border p-5 transition-all duration-500 ease-jewel [counter-increment:step] sm:gap-6 sm:p-7 ${
                   on
                     ? 'border-gold/50 bg-paper-50 shadow-[0_30px_60px_-40px_rgba(27,24,21,0.5)]'
-                    : 'border-transparent bg-transparent lg:opacity-60'
+                    : 'border-transparent bg-transparent'
                 }`}
               >
                 <div

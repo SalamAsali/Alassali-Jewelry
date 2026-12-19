@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { nb } from './nb'
 
 type Props = {
   title: ReactNode
@@ -48,7 +49,7 @@ export default function SectionHeader({
         <Ornament className={`mb-5 ${accent}`} />
       )}
       <Tag id={id} className={`h-section ${tone === 'ink' ? 'text-[#F7F2E8]' : 'text-umber'} ${titleClassName}`}>
-        {title}
+        {nb(title)}
       </Tag>
       {intro ? <div className={`lede mt-5 ${introColor} ${center ? 'mx-auto' : ''} max-w-2xl`}>{intro}</div> : null}
     </div>

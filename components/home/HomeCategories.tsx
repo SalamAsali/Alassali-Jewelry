@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import SanityPicture from '@/components/kit/SanityPicture'
+import CategoryGlyph from '@/components/kit/CategoryGlyph'
 import type { WorkPhoto } from '@/lib/work'
 
 const bespokeCategories = [
@@ -54,15 +55,14 @@ export default function HomeCategories({ covers }: { covers: Record<string, Work
                         className="h-full w-full object-cover transition-transform duration-700 ease-jewel group-hover:scale-[1.06]"
                       />
                     ) : (
-                      <div className="lattice flex h-full w-full items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={cat.icon} alt={`${cat.name} icon`} width={64} height={64} loading="lazy" className="h-12 w-12 object-contain opacity-80 sm:h-16 sm:w-16" />
-                      </div>
+                      <CategoryGlyph icon={cat.icon} tone="paper" />
                     )}
-                    <span className="absolute left-3 top-3 hidden h-10 w-10 items-center justify-center rounded-full bg-paper/95 shadow-sm ring-1 ring-gold/25 sm:flex">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={cat.icon} alt="" width={22} height={22} loading="lazy" className="h-[22px] w-[22px] object-contain" />
-                    </span>
+                    {cover && (
+                      <span className="absolute left-3 top-3 hidden h-10 w-10 items-center justify-center rounded-full bg-paper/95 shadow-sm ring-1 ring-gold/25 sm:flex">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={cat.icon} alt="" width={22} height={22} loading="lazy" className="h-[22px] w-[22px] object-contain" />
+                      </span>
+                    )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col sm:px-3 sm:pb-4 sm:pt-5">
                     <h3 className="font-heading text-[1.35rem] leading-tight text-umber transition-colors group-hover:text-gold-deep sm:text-2xl">{cat.name}</h3>

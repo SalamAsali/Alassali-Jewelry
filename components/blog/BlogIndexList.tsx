@@ -15,7 +15,9 @@ export type IndexPost = {
   coverImageAlt?: string
 }
 
-const fmt = (d: string) => new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })
+// Dates are plain calendar days ('2026-04-17'). Formatting them in UTC keeps the
+// server HTML and the visitor's browser on the same day in every time zone.
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 
 function responsiveStatic(src: string, widths = [640, 828, 1080, 1200]) {
   return widths.map((w) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75 ${w}w`).join(', ')
@@ -80,7 +82,7 @@ export default function BlogIndexList({ posts, categories }: { posts: IndexPost[
                 </span>
               )}
               {featured.readingMinutes && <span>· {featured.readingMinutes} min read</span>}
-              <span className="rounded bg-ink px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-gold-light">Featured</span>
+              {cat === 'All' && <span className="rounded bg-ink px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-gold-light">Featured</span>}
             </span>
             <h2 className="font-heading text-3xl leading-tight text-umber transition-colors group-hover:text-gold-deep sm:text-4xl">{featured.title}</h2>
             {featured.excerpt && <p className="mt-4 leading-relaxed text-umber-600">{featured.excerpt}</p>}

@@ -1,3 +1,5 @@
+import { nb } from './nb'
+
 type Item = { q: string; a: string; id?: string }
 
 /**
@@ -31,7 +33,7 @@ export default function FaqList({
                 ink ? 'text-[#F7F2E8]' : 'text-umber'
               } group-hover:text-inherit`}
             >
-              {item.q}
+              {nb(item.q)}
             </Q>
             <span
               aria-hidden="true"

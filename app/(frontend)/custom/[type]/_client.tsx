@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -49,11 +49,24 @@ type StepId =
  * (components/service/ServiceLanding.tsx), so this file only carries the form.
  */
 export default function CustomFormClient() {
-  return (
-    <Suspense fallback={null}>
-      <PortalForm />
-    </Suspense>
-  )
+  return <PortalForm />
+}
+
+/**
+ * Reads the address-bar query (?type=…&style=…) and reports it to the form.
+ *
+ * useSearchParams() opts whatever renders it out of the server HTML. Keeping
+ * it in this tiny component, inside its own Suspense boundary, means the form
+ * itself (the H1 and the first step) is still prerendered, and the choices in
+ * the link are applied as soon as the page is interactive.
+ */
+function QueryReader({ onChange }: { onChange: (qs: string) => void }) {
+  const sp = useSearchParams()
+  const qs = sp?.toString() ?? ''
+  useEffect(() => {
+    onChange(qs)
+  }, [qs, onChange])
+  return null
 }
 
 // ---------------------------------------------------------------------------
@@ -62,7 +75,9 @@ export default function CustomFormClient() {
 
 function PortalForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const [qs, setQs] = useState('')
+  const onQuery = useCallback((next: string) => setQs(next), [])
+  const searchParams = useMemo(() => new URLSearchParams(qs), [qs])
   const typeParam = searchParams?.get('type') || ''
   const isDirectType = typeParam in typeConfig
   const urlType = isDirectType ? typeParam : 'general'
@@ -98,6 +113,24 @@ function PortalForm() {
     inspirationImages: [] as string[],
     inspirationImageUrls: [] as { url: string; filename: string }[],
   })
+  // The query arrives just after the first render (see QueryReader), so the
+  // choices it carries are applied here rather than in the initial state.
+  const appliedQs = useRef<string | null>(null)
+  useEffect(() => {
+    if (appliedQs.current === qs) return
+    appliedQs.current = qs
+    if (!qs) return
+    setFormData((prev) => ({
+      ...prev,
+      pieceType: isDirectType ? urlType : prev.pieceType,
+      style: initStyle || prev.style,
+      metalType: initMetal || prev.metalType,
+      goldColor: initGold || prev.goldColor,
+      stonePreferences: initStones.length ? initStones : prev.stonePreferences,
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qs])
+
   const [currentStep, setCurrentStep] = useState<StepId>('contact')
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -402,6 +435,9 @@ function PortalForm() {
 
   return (
     <div className="h-[calc(100dvh-68px)] surface-ink grain relative overflow-hidden flex flex-col" data-testid="custom-form-hero">
+      <Suspense fallback={null}>
+        <QueryReader onChange={onQuery} />
+      </Suspense>
       <div aria-hidden="true" className="lattice pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />
 
       {/* Progress line */}
@@ -427,7 +463,9 @@ function PortalForm() {
       {/* Step content — vertically centered */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 min-h-0">
         <div className="w-full max-w-2xl">
-          <AnimatePresence mode="wait" custom={direction}>
+          {/* initial={false}: the first step is visible in the server HTML instead of
+              starting transparent and fading in once scripts load. */}
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
 
             {/* CONTACT */}
             {currentStep === 'contact' && (

@@ -123,7 +123,7 @@ export default async function ServiceLanding({ type, city, landing }: { type: st
           <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
             <div className="lg:w-64 lg:shrink-0">
               <Ornament className="mb-4 text-gold-deep" />
-              <h2 className="font-heading text-4xl leading-tight text-umber sm:text-[2.6rem]">Why Choose Al-Asali</h2>
+              <h2 className="font-heading text-4xl leading-tight text-umber sm:text-[2.6rem]">Why Choose <span className="whitespace-nowrap">Al-Asali</span></h2>
             </div>
             <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {whyCards.map((card) => {
@@ -222,7 +222,7 @@ export default async function ServiceLanding({ type, city, landing }: { type: st
       <LocationCards city={city} type={type} />
 
       {/* ===== FAQ (Schema eligible) ===== */}
-      <section id="faq" className="surface-paper scroll-mt-[136px] py-20 sm:py-28">
+      <section id="faq" className="surface-paper scroll-mt-[36px] py-20 sm:py-28">
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+80px)]">

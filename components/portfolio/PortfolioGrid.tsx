@@ -226,7 +226,17 @@ function Viewer({
 /* ------------------------------------------------------------------ */
 
 export default function PortfolioGrid({ items, categories: rawCategories }: Props) {
-  const categories = useMemo(() => sortCategories(rawCategories), [rawCategories])
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { All: items.length }
+    for (const it of items) c[it.category] = (c[it.category] ?? 0) + 1
+    return c
+  }, [items])
+  // A category with no photographed pieces yet (earrings, today) would open an
+  // empty grid, so its filter is left out until it has work to show.
+  const categories = useMemo(
+    () => sortCategories(rawCategories).filter((c) => c === 'All' || (counts[c] ?? 0) > 0),
+    [rawCategories, counts],
+  )
   // Always boot with 'All' so the SSR HTML matches the first client render.
   const [activeCategory, setActiveCategory] = useState<string>('All')
   const [open, setOpen] = useState<number | null>(null)
@@ -245,12 +255,6 @@ export default function PortfolioGrid({ items, categories: rawCategories }: Prop
     else url.searchParams.set('category', cat)
     window.history.replaceState(null, '', url.toString())
   }
-
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { All: items.length }
-    for (const it of items) c[it.category] = (c[it.category] ?? 0) + 1
-    return c
-  }, [items])
 
   const filteredItems = activeCategory === 'All' ? items : items.filter((item) => item.category === activeCategory)
 

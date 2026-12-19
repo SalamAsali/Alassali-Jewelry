@@ -1,8 +1,9 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import NextLink from 'next/link'
-import { ArrowRight, Calendar, Hammer, ChevronRight } from 'lucide-react'
+import { ArrowRight, Calendar, ChevronDown, Hammer, ChevronRight } from 'lucide-react'
 import BlogToc from '@/components/blog/BlogToc'
 import FaqList from '@/components/kit/FaqList'
+import { nb } from '@/components/kit/nb'
 import { MASTER_JEWELER } from '@/lib/seo/siteConfig'
 
 type Props = {
@@ -67,8 +68,9 @@ function prepareBody(children: ReactNode) {
     if (child.type === 'h2') {
       const id = ((child.props as { id?: string }).id as string) || `section-${h2}`
       h2 += 1
-      toc.push({ id, text: textOf((child.props as { children?: ReactNode }).children) })
-      return cloneElement(child as ReactElement<Record<string, unknown>>, { id })
+      const kids = (child.props as { children?: ReactNode }).children
+      toc.push({ id, text: textOf(kids) })
+      return cloneElement(child as ReactElement<Record<string, unknown>>, { id }, nb(kids))
     }
     return enhanceImg(child)
   })
@@ -91,6 +93,7 @@ export default function BlogLayout({
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   })
   const { body, toc, h2Count } = prepareBody(children)
   const faqId = `section-${h2Count}`
@@ -178,20 +181,39 @@ export default function BlogLayout({
               </div>
             )}
 
+            {/* Contents list for phones and tablets (the sidebar takes over on desktop).
+                Native <details>: the links are in the HTML and work without JS. */}
+            {tocItems.length > 0 && (
+              <details className="group mb-10 rounded-2xl border border-paper-300 bg-paper-50 lg:hidden">
+                <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-4 px-5 text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
+                  Table of Contents
+                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ol className="border-t border-paper-300 px-5 py-3">
+                  {tocItems.map(({ id, text }) => (
+                    <li key={id}>
+                      <a href={`#${id}`} className="block py-2 text-[0.95rem] leading-snug text-umber-700 hover:text-umber">
+                        {text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+
             <div className="prose-blog" data-blog-content>
               {body}
-
-              {faq && faq.length > 0 && (
-                <>
-                  <h2 id={faqId}>Frequently Asked Questions</h2>
-                  <div className="not-prose mt-2">
-                    <FaqList items={faq} tone="paper" questionAs="h3" />
-                  </div>
-                </>
-              )}
+              {faq && faq.length > 0 && <h2 id={faqId}>Frequently Asked Questions</h2>}
             </div>
+            {/* The FAQ rows sit outside the article typography so their own
+                question/toggle layout is not overridden by the h3 rules. */}
+            {faq && faq.length > 0 && (
+              <div className="mt-2">
+                <FaqList items={faq} tone="paper" questionAs="h3" />
+              </div>
+            )}
 
-            <div className="mt-14 flex items-center gap-5 rounded-3xl border border-paper-300 bg-paper-50 p-6">
+            <div className="mt-14 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-3xl border border-paper-300 bg-paper-50 p-6">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-gold-light">
                 <Hammer className="h-6 w-6" aria-hidden="true" />
               </span>
@@ -199,7 +221,7 @@ export default function BlogLayout({
                 <p className="font-heading text-xl text-umber">{MASTER_JEWELER.name}</p>
                 <p className="text-sm text-umber-600">{MASTER_JEWELER.jobTitle}</p>
               </div>
-              <NextLink href={`/about/master-jeweler/${MASTER_JEWELER.slug}`} className="link-arrow ml-auto hidden shrink-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-gold-ink hover:text-umber sm:inline-flex">
+              <NextLink href={`/about/master-jeweler/${MASTER_JEWELER.slug}`} className="link-arrow shrink-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-gold-ink hover:text-umber max-sm:basis-full max-sm:pl-[76px] sm:ml-auto">
                 Read Mohammad’s story <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </NextLink>
             </div>

@@ -99,7 +99,7 @@ function StarPattern({ className = '' }: { className?: string }) {
 
 export function PendantStyles({ city, id }: { city: City; id?: string }) {
   return (
-    <section id={id} className="surface-paper-2 scroll-mt-[136px] py-20 sm:py-28">
+    <section id={id} className="surface-paper-2 scroll-mt-[36px] py-20 sm:py-28">
       <div className="wrap">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="h-section text-umber">Every Pendant Style We Craft</h2>
@@ -163,7 +163,7 @@ export function PendantStyles({ city, id }: { city: City; id?: string }) {
 
 export function PriceGuide({ budgetGuide, id }: { budgetGuide: string; id?: string }) {
   return (
-    <section id={id} className="surface-paper scroll-mt-[136px] py-20 sm:py-28">
+    <section id={id} className="surface-paper scroll-mt-[36px] py-20 sm:py-28">
       <div className="wrap">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
@@ -204,7 +204,7 @@ export function PriceGuide({ budgetGuide, id }: { budgetGuide: string; id?: stri
 
 export function TimelineSection({ processNote, differentiator, id }: { processNote: string; differentiator?: string; id?: string }) {
   return (
-    <section id={id} className="surface-ink grain relative scroll-mt-[136px] overflow-hidden py-20 sm:py-28">
+    <section id={id} className="surface-ink grain relative scroll-mt-[36px] overflow-hidden py-20 sm:py-28">
       <div className="wrap">
         <h2 className="h-section text-center">Timeline &amp; Process</h2>
         <ol className="relative mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

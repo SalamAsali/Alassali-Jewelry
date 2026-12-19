@@ -21,7 +21,7 @@ export function WhySection() {
       <div className="wrap grid items-center gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Ornament className="mb-5 text-gold" />
-          <h2 className="h-section">Why Al-Asali Jewelry</h2>
+          <h2 className="h-section">Why <span className="whitespace-nowrap">Al-Asali</span> Jewelry</h2>
           <p className="mt-7 border-l border-gold/40 pl-6 font-accent text-[1.45rem] italic leading-snug text-mist-200 sm:text-[1.6rem]">
             We are a small, focused Toronto workshop. Every piece is crafted by a master jeweler, not a factory, and backed by a lifetime craftsmanship guarantee. Mohammad checks every stone under the loupe himself before it&rsquo;s set, slower than sending it out, but the only way he&rsquo;ll put his name on a piece.
           </p>
@@ -89,7 +89,7 @@ export function MasterJeweler() {
 }
 
 export function HowWeWork() {
-  const tile = 'flex min-h-[72px] items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 transition-colors'
+  const tile = 'flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 transition-colors sm:gap-4 sm:px-5'
   return (
     <section className="surface-ink grain relative overflow-hidden py-20 sm:py-28" data-testid="location-section">
       <div className="wrap grid items-center gap-12 lg:grid-cols-12">
@@ -105,15 +105,15 @@ export function HowWeWork() {
         </div>
         <div className="flex flex-col gap-3 lg:col-span-5">
           <a href={`tel:${SITE_CONFIG.phone}`} className={`${tile} group hover:border-gold/40`}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Phone className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Phone className="h-[18px] w-[18px]" aria-hidden="true" /></span>
             <span className="text-mist group-hover:text-gold-light">{SITE_CONFIG.phoneDisplay}</span>
           </a>
           <a href={`mailto:${SITE_CONFIG.email}`} className={`${tile} group hover:border-gold/40`}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Mail className="h-[18px] w-[18px]" aria-hidden="true" /></span>
-            <span className="break-all text-mist group-hover:text-gold-light">{SITE_CONFIG.email}</span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Mail className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+            <span className="min-w-0 text-[0.9rem] text-mist [overflow-wrap:anywhere] group-hover:text-gold-light sm:text-base">{SITE_CONFIG.email}</span>
           </a>
           <span className={tile}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Calendar className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold-light"><Calendar className="h-[18px] w-[18px]" aria-hidden="true" /></span>
             <span className="text-mist">By appointment only</span>
           </span>
         </div>

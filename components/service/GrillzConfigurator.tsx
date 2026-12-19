@@ -24,7 +24,7 @@ const teethConfigs = [
 export default function GrillzConfigurator({ id }: { id?: string }) {
   const [active, setActive] = useState('Top 6')
   return (
-    <section id={id} className="surface-ink grain relative scroll-mt-[136px] overflow-hidden py-20 sm:py-28">
+    <section id={id} className="surface-ink grain relative scroll-mt-[36px] overflow-hidden py-20 sm:py-28">
       <div className="wrap">
         <div className="max-w-3xl">
           <h2 className="h-section">Teeth Configurations</h2>

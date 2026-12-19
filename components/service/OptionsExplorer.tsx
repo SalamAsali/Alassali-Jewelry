@@ -66,7 +66,7 @@ export default function OptionsExplorer({
         <div className="space-y-20 lg:col-span-8 lg:space-y-24">
           {/* STYLES */}
           {styles.length > 0 && (
-            <div id="styles" className="scroll-mt-[136px]">
+            <div id="styles" className="scroll-mt-[60px]">
               <div className="mb-10 max-w-2xl">
                 <h2 className="h-section">{config.seoNoun ? `${config.seoNoun} Styles` : 'Available Styles'}</h2>
                 <p className="mt-4 text-mist-300">Select the style that speaks to you during your consultation</p>
@@ -88,7 +88,7 @@ export default function OptionsExplorer({
           )}
 
           {/* METALS */}
-          <div id="metals" className="scroll-mt-[136px]">
+          <div id="metals" className="scroll-mt-[60px]">
             <div className="mb-10 max-w-2xl">
               <h2 className="h-section">Premium Metals</h2>
               <p className="mt-4 text-mist-300">Crafted with the finest materials. Choose your metal during consultation.</p>
@@ -150,7 +150,7 @@ export default function OptionsExplorer({
           </div>
 
           {/* STONES */}
-          <div id="stones" className="scroll-mt-[136px]">
+          <div id="stones" className="scroll-mt-[60px]">
             <div className="mb-10 max-w-2xl">
               <h2 className="h-section">{showStones ? 'Stone Options' : 'Diamond & Stone Options'}</h2>
             </div>

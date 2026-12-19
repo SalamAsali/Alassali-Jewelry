@@ -79,15 +79,23 @@ export default async function Home() {
   const cmsToronto = ((cms as { madeInTorontoImages?: unknown[] } | null)?.madeInTorontoImages ?? [])
     .map((i) => getImageUrl(i as never))
     .filter((u) => u && !u.includes('placeholder'))
-  const chains: [{ src: typeof chainSilver | string; alt: string }, { src: typeof chainChoker | string; alt: string }] =
+  // Alt text as on the live site: one wording under the wordmark on phones, another on the desktop collage.
+  const chainAlts = [
+    { alt: 'Silver Cuban chain crafted in Toronto', altWide: 'Silver Cuban chain - Toronto craftsmanship' },
+    { alt: 'Custom chain design crafted in Toronto', altWide: 'Custom gold chain - Toronto artistry' },
+  ]
+  const chains: [
+    { src: typeof chainSilver | string; alt: string; altWide: string },
+    { src: typeof chainChoker | string; alt: string; altWide: string },
+  ] =
     cmsToronto.length >= 2
       ? [
-          { src: cmsToronto[0], alt: 'Silver Cuban chain crafted in Toronto' },
-          { src: cmsToronto[1], alt: 'Custom chain design crafted in Toronto' },
+          { src: cmsToronto[0], ...chainAlts[0] },
+          { src: cmsToronto[1], ...chainAlts[1] },
         ]
       : [
-          { src: chainSilver, alt: 'Silver Cuban chain crafted in Toronto' },
-          { src: chainChoker, alt: 'Custom chain design crafted in Toronto' },
+          { src: chainSilver, ...chainAlts[0] },
+          { src: chainChoker, ...chainAlts[1] },
         ]
 
   return (

@@ -123,7 +123,7 @@ export default function LocationsPage() {
                     </div>
                   </div>
 
-                  <div className="mb-8 grid gap-5 sm:grid-cols-2">
+                  <div className="mb-8 grid gap-5 sm:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:grid-cols-1 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
                     {/* Address */}
                     <div className="flex items-start gap-3">
                       <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-deep" aria-hidden="true" />
@@ -139,8 +139,8 @@ export default function LocationsPage() {
                       <div className="w-full space-y-1">
                         {loc.hours.map((h) => (
                           <div key={h.days} className="flex justify-between gap-4 text-sm">
-                            <span className="font-medium text-umber">{h.days}</span>
-                            <span className={h.time === 'Closed' ? 'italic text-umber-500' : 'text-umber-600'}>{h.time}</span>
+                            <span className="whitespace-nowrap font-medium text-umber">{h.days}</span>
+                            <span className={`whitespace-nowrap tabular-nums ${h.time === 'Closed' ? 'italic text-umber-500' : 'text-umber-600'}`}>{h.time}</span>
                           </div>
                         ))}
                       </div>
