@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/about/master-jeweler/mohammad-al-asali`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${BASE}/jewelry-repair-toronto`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE}/diamond-setting-toronto`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
   ]
 
   // Bespoke service pages (Toronto-targeted)
