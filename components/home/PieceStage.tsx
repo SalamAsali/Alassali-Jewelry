@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import Lightbox, { type LightboxHandle } from '@/components/ui/Lightbox'
 import type { HeroPiece } from '@/content/home'
 
@@ -108,6 +108,10 @@ export default function PieceStage({ pieces, children }: Props) {
               />
             )
           })}
+          {/* Shows that the picture opens. Part of the same tap area, not a second button. */}
+          <span className="hm-stage__cue" aria-hidden="true">
+            <Maximize2 width={16} height={16} />
+          </span>
         </button>
       </div>
 
