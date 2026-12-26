@@ -320,21 +320,35 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
                 }`}
               />
             ) : (
-              <video
+              <div
                 key="video"
-                ref={videoRef}
-                src={isNear ? video.url : undefined}
-                poster={buildSanitySrc(video.poster ?? photos[0], 800)}
-                muted
-                loop
-                playsInline
-                preload={isNear ? 'metadata' : 'none'}
-                controls={reducedMotion && i === index}
-                aria-label={`${item.name} video`}
-                className={`absolute inset-0 w-full h-full object-cover bg-soft-black transition-opacity duration-500 ${
+                className={`absolute inset-0 overflow-hidden bg-soft-black transition-opacity duration-500 ${
                   i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
-              />
+              >
+                {/* Blurred poster fills the square behind the clip, so a portrait
+                    or landscape video shows whole (object-contain) without bars. */}
+                <img
+                  src={buildSanitySrc(video.poster ?? photos[0], 400)}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
+                />
+                <video
+                  ref={videoRef}
+                  src={isNear ? video.url : undefined}
+                  poster={buildSanitySrc(video.poster ?? photos[0], 800)}
+                  muted
+                  loop
+                  playsInline
+                  preload={isNear ? 'metadata' : 'none'}
+                  controls={reducedMotion && i === index}
+                  aria-label={`${item.name} video`}
+                  className="absolute inset-0 w-full h-full object-contain"
+                />
+              </div>
             )
           )}
 
