@@ -122,7 +122,7 @@ export default function Navigation(props?: NavigationProps) {
                         role="menu"
                         aria-label="Bespoke custom jewelry menu"
                       >
-                        <div className="grid grid-cols-4 gap-3">
+                        <div className="grid grid-cols-4 gap-3 auto-rows-fr">
                           {bespokeMenu.map((item) => (
                             <Link
                               key={item.name}

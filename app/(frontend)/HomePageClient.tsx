@@ -355,7 +355,7 @@ export default function HomePageClient({ liveReviews, liveRating, liveReviewCoun
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:auto-rows-fr [&_p]:text-pretty">
             {bespokeCategories.map((cat, index) => (
               <motion.div
                 key={cat.name}
