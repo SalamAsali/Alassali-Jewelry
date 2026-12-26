@@ -67,6 +67,8 @@ export interface PortfolioItem {
   slug?: { current: string }
   image: SanityImage
   additionalImages?: SanityImage[]
+  /** Optional short clip (Sanity file field `video`), shown as the second slide. */
+  video?: { asset?: { url?: string; mimeType?: string } | null } | null
   category?: PortfolioCategory
   order?: number
 }
@@ -252,6 +254,7 @@ export async function getPortfolioItems(options?: { category?: string }): Promis
       _id, name, slug, order,
       image ${imageFields},
       additionalImages[] ${imageFields},
+      video{ asset->{ url, mimeType } },
       category->{ _id, name, slug, order }
     }`,
     params: options?.category ? { category: options.category } : {},
