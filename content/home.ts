@@ -150,10 +150,10 @@ export const heroPieces: HeroPiece[] = [
     category: 'Engagement Rings',
     zoom: 1.35,
     frames: [
-      { src: '/images/home/hero-oval-halo-1-front-1600.webp', width: 1600, height: 2134, view: 'front', fx: 0.53, fy: 0.5 },
-      { src: '/images/home/hero-oval-halo-2-three-quarter-1600.webp', width: 1600, height: 2132, view: 'three quarter view', fx: 0.47, fy: 0.44 },
-      { src: '/images/home/hero-oval-halo-3-profile-1600.webp', width: 1600, height: 2134, view: 'side view', fx: 0.54, fy: 0.47 },
-      { src: '/images/home/hero-oval-halo-4-through-the-band-1600.webp', width: 1600, height: 2134, view: 'seen through the band', fx: 0.5, fy: 0.49 },
+      { src: '/images/home/hero-oval-halo-1-front-1600.webp', width: 1600, height: 2134, view: 'front', fx: 0.52, fy: 0.5 },
+      { src: '/images/home/hero-oval-halo-2-three-quarter-1600.webp', width: 1600, height: 2132, view: 'three quarter view', fx: 0.44, fy: 0.47 },
+      { src: '/images/home/hero-oval-halo-3-profile-1600.webp', width: 1600, height: 2134, view: 'side view', fx: 0.54, fy: 0.48 },
+      { src: '/images/home/hero-oval-halo-4-through-the-band-1600.webp', width: 1600, height: 2134, view: 'seen through the band', fx: 0.5, fy: 0.51 },
     ],
   },
   {
@@ -162,10 +162,10 @@ export const heroPieces: HeroPiece[] = [
     category: 'Rings',
     zoom: 1.8,
     frames: [
-      { src: '/images/home/hero-j-signet-1-top-2000.webp', width: 2000, height: 2666, view: 'top', fx: 0.46, fy: 0.43 },
+      { src: '/images/home/hero-j-signet-1-top-2000.webp', width: 2000, height: 2666, view: 'top', fx: 0.46, fy: 0.42 },
       { src: '/images/home/hero-j-signet-2-side-2000.webp', width: 2000, height: 2666, view: 'side view', fx: 0.56, fy: 0.46 },
-      { src: '/images/home/hero-j-signet-3-other-side-2000.webp', width: 2000, height: 2666, view: 'other side', fx: 0.52, fy: 0.46 },
-      { src: '/images/home/hero-j-signet-4-inside-2000.webp', width: 2000, height: 2666, view: 'inside of the band', fx: 0.51, fy: 0.54 },
+      { src: '/images/home/hero-j-signet-3-other-side-2000.webp', width: 2000, height: 2666, view: 'other side', fx: 0.48, fy: 0.46 },
+      { src: '/images/home/hero-j-signet-4-inside-2000.webp', width: 2000, height: 2666, view: 'inside of the band', fx: 0.51, fy: 0.5 },
     ],
   },
   {
@@ -174,9 +174,9 @@ export const heroPieces: HeroPiece[] = [
     category: 'Wedding Bands',
     zoom: 1.8,
     frames: [
-      { src: '/images/home/hero-wazir-khan-band-1-2000.webp', width: 2000, height: 2666, view: 'inside and outside', fx: 0.5, fy: 0.42 },
-      { src: '/images/home/hero-wazir-khan-band-2-2000.webp', width: 2000, height: 2666, view: 'side view', fx: 0.5, fy: 0.44 },
-      { src: '/images/home/hero-wazir-khan-band-3-2000.webp', width: 2000, height: 2666, view: 'front', fx: 0.53, fy: 0.42 },
+      { src: '/images/home/hero-wazir-khan-band-1-2000.webp', width: 2000, height: 2666, view: 'inside and outside', fx: 0.51, fy: 0.4 },
+      { src: '/images/home/hero-wazir-khan-band-2-2000.webp', width: 2000, height: 2666, view: 'side view', fx: 0.49, fy: 0.42 },
+      { src: '/images/home/hero-wazir-khan-band-3-2000.webp', width: 2000, height: 2666, view: 'front', fx: 0.52, fy: 0.38 },
     ],
   },
 ]
@@ -185,7 +185,7 @@ export type IndexPhoto = { src: string; width: number; height: number; alt: stri
 
 /** One real piece per category, keyed by the category's page address. */
 export const indexPhotos: Record<string, IndexPhoto> = {
-  '/custom-engagement-rings-toronto': { src: '/images/home/index-engagement-oval-halo-pave-1400.webp', width: 1400, height: 1840, alt: 'Oval Diamond Halo Engagement Ring with Pave Band', focus: '52% 44%' },
+  '/custom-engagement-rings-toronto': { src: '/images/home/index-engagement-round-solitaire-twist-pave-1400.webp', width: 1400, height: 1866, alt: 'Round Solitaire Engagement Ring with Twist Pave Band', focus: '52% 46%' },
   '/custom-wedding-bands-toronto': { src: '/images/home/index-wedding-wazir-khan-band-1600.webp', width: 1600, height: 1200, alt: 'The Wazir Khan Band: Hand Engraved Wood Grain Wedding Band', focus: '50% 56%' },
   '/custom-rings-toronto': { src: '/images/home/index-rings-crown-of-thorns-1800.webp', width: 1800, height: 1200, alt: 'Sterling Silver Crown of Thorns Band', focus: '50% 52%' },
   '/custom-pendants-toronto': { src: '/images/home/index-pendants-quran-verse-1400.webp', width: 1400, height: 1866, alt: '18K Gold Quran Verse Pendant', focus: '50% 48%' },

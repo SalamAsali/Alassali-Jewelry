@@ -39,7 +39,7 @@ hero-wazir-khan-band-1|2046e834f594fd820d84317f8868f38ab02003ad-3024x4032.jpg|20
 hero-wazir-khan-band-2|717b1bc5f3ef7ec471f7fea03ca9e152e71b39c3-3024x4032.jpg|2000|1.024:1.012:1.029|
 hero-wazir-khan-band-3|35f2e8acf88871bf29c779b28e49c6a85e2f69f2-3024x4032.jpg|2000|1.024:1.012:1.029|
 # Index: one real piece per category
-index-engagement-oval-halo-pave|8b08d161b8cb82f7d2beddfa8e1f4f476f13d7d3-1789x2352.jpg|1400|1:1:1|
+index-engagement-round-solitaire-twist-pave|a67bf06faaf0da4ba323187032c3e38f2f5a32e4-3024x4032.jpg|1400|1:1:1|
 index-wedding-wazir-khan-band|a2773dc93952dd675f02ca66faca830a7c91be95-2580x1935.jpg|1600|1:1:1|
 index-rings-crown-of-thorns|304f3ad5280d3ba829325f73f6d8cf22fd9cee91-6000x4000.jpg|1800|1:1:1|
 index-pendants-quran-verse|630a1c7f43c56bba000ba2bee153608f27d634c2-3024x4032.jpg|1400|1:1:1|

@@ -70,13 +70,13 @@ export default function Navigation(props?: NavigationProps) {
   return (
     <nav className="sticky top-0 z-50 bg-soft-black border-b border-glacier-grey/30">
       <div className="section-container">
-        <div className="flex items-center justify-between py-3">
+        <div className="flex items-center justify-between h-16 md:h-[72px]">
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <img
               src={logo}
               alt="Al-Asali Jewelry"
-              className="h-10 md:h-12 w-auto"
+              className="h-14 md:h-[68px] w-auto"
             />
           </Link>
 

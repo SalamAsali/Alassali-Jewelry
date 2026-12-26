@@ -28,6 +28,7 @@
    grows if it must, never clips. */
 .hm-screen {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   min-height: calc(100svh - var(--header-h));
   padding-block: var(--section-y);
@@ -63,7 +64,9 @@
 .hm-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+  /* the rows carry the picture's minimum height: a min-height on the picture
+     itself made the browser read its container height as 0 */
+  grid-template-rows: minmax(9rem, 1fr) minmax(9rem, 1fr) auto;
   grid-template-areas:
     "stage words"
     "stage actions"
@@ -110,7 +113,7 @@
 /* The picture. It is sized and placed from where the piece sits in each photo
    (--fx, --fy), so the piece stays at the same spot on every screen and for
    every side. --zoom is per piece, so no photo is enlarged past its sharpness. */
-.hm-stage { grid-area: stage; position: relative; min-height: 18rem; overflow: hidden; container-type: size; }
+.hm-stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; container-type: size; }
 .hm-stage__hit {
   position: absolute;
   inset: 0;
@@ -148,8 +151,8 @@
     width: var(--W);
     height: auto;
     object-fit: fill;
-    left: clamp(calc(100cqw - var(--W)), calc(var(--cx, 46cqw) - var(--fx, 0.5) * var(--W)), 0px);
-    top: clamp(calc(100cqh - var(--H)), calc(var(--cy, 43cqh) - var(--fy, 0.5) * var(--H)), 0px);
+    left: clamp(calc(100cqw - var(--W)), calc(var(--cx, 0.46) * 100cqw - var(--fx, 0.5) * var(--W)), 0px);
+    top: clamp(calc(100cqh - var(--H)), calc(var(--cy, 0.43) * 100cqh - var(--fy, 0.5) * var(--H)), 0px);
   }
 }
 
@@ -228,21 +231,21 @@
 @media (max-width: 1023px) {
   .hm-hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(15rem, 1fr) auto auto;
+    grid-template-rows: auto minmax(15.5rem, 1fr) auto auto;
     grid-template-areas: "words" "stage" "base" "actions";
     /* leaves a hint of the next section on phones */
     min-height: calc(100svh - var(--header-h) - 1.25rem);
   }
-  .hm-hero__words { align-self: auto; padding: 1.125rem var(--gutter) 0.875rem; }
+  .hm-hero__words { align-self: auto; padding: 1rem var(--gutter) 0.75rem; }
   .hm-h1 { gap: 0.25rem; }
   .hm-h1__big { font-size: clamp(2.75rem, 13vw, 4.5rem); }
   .hm-h1__sub { font-size: clamp(1.375rem, 6vw, 2rem); }
   .hm-hero__line { margin-top: 0.5rem; font-size: 0.75rem; }
-  .hm-stage { --boost: 1.2; --cx: 50cqw; --cy: 46cqh; }
+  .hm-stage { --boost: 1.2; --cx: 0.5; --cy: 0.47; }
   .hm-base {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: "label label" "turn pieces";
-    padding: 0.625rem var(--gutter) 0.375rem;
+    padding: 0.5rem var(--gutter) 0.25rem;
   }
   .hm-base__label { grid-area: label; }
   .hm-base__name { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -250,20 +253,20 @@
   .hm-base__turn { grid-area: turn; }
   .hm-base__pieces { grid-area: pieces; justify-content: flex-end; }
   .hm-base__count { min-width: 5.75rem; font-size: 0.75rem; }
-  .hm-hero__actions { align-self: auto; padding: 0.375rem var(--gutter) 0.875rem; background: var(--vault); }
+  .hm-hero__actions { align-self: auto; padding: 0.375rem var(--gutter) 0.625rem; background: var(--vault); }
   .hm-hero__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
   .hm-hero__actions .btn { min-height: 3rem; padding-inline: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.08em; }
   /* on the black base the two buttons swap to their dark ground versions */
   .hm-hero__actions .btn--ink { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
   .hm-hero__actions .btn--ink-line { border-color: rgb(244 244 241 / 0.6); color: var(--chalk); }
-  .hm-hero__proof { min-height: 2.25rem; margin-top: 0.375rem; color: var(--chalk); }
+  .hm-hero__proof { min-height: 2rem; margin-top: 0.25rem; color: var(--chalk); }
 }
 
 /* ---------- 2. What we make ---------- */
 .hm-svc { background: var(--paper); }
 .hm-svc__grid {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
   gap: clamp(1.5rem, 3vw, 3.5rem);
   align-items: start;
 }
@@ -278,7 +281,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: clamp(2.75rem, 5.6svh, 3.75rem);
+  min-height: clamp(2.75rem, 6.7svh, 4.5rem);
   padding-inline: 0.75rem;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
@@ -355,7 +358,7 @@
     grid-template-rows: auto auto 1fr;
     scroll-snap-align: start;
   }
-  .hm-idx__panel { display: contents; }
+  .hm-idx__panel { display: contents; opacity: 1; visibility: visible; }
   .hm-idx__pic { grid-area: pic; aspect-ratio: 4 / 3; }
   .hm-idx__head { grid-area: head; min-height: 2.75rem; margin-top: 0.5rem; padding-inline: 0; }
   .hm-idx__cap { grid-area: cap; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; align-items: start; min-height: 0; }
@@ -365,7 +368,7 @@
 /* ---------- 3. Made in Toronto ---------- */
 .hm-mit__wrap { container-type: inline-size; }
 .hm-mit__line {
-  font-size: 8.35cqw;
+  font-size: 8.15cqw;
   font-stretch: 125%;
   font-weight: 800;
   line-height: 0.9;
@@ -396,7 +399,7 @@
 .hm-mit__row img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 400ms ease-out; }
 .hm-mit__row button:hover img { transform: scale(1.04); }
 @media (max-width: 767px) {
-  .hm-mit__line { font-size: 17.4cqw; white-space: normal; }
+  .hm-mit__line { font-size: 15.5cqw; white-space: normal; }
   .hm-mit__br { display: inline; }
   .hm-mit__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hm-mit__row button { max-height: 22svh; }
@@ -436,7 +439,8 @@
   }
 }
 @keyframes hm-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.hm-proc__row li { display: grid; gap: 0.5rem; align-content: start; }
+.hm-proc__row li { display: grid; gap: 0.5rem; align-content: start; container-type: inline-size; }
+.hm-proc__row h3 { font-size: min(var(--h3), 8.6cqw); }
 .hm-proc__row p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
 .hm-proc__icon { width: 2rem; height: 2rem; object-fit: contain; }
 @media (max-width: 1023px) {
@@ -489,20 +493,22 @@
 
 /* ---------- 6. Why ---------- */
 .hm-why { background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo)); }
-.hm-why__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
+.hm-why__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
 .hm-why__head { display: grid; gap: 1rem; }
 .hm-why__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
 .hm-why__list li { display: grid; gap: 0.375rem; align-content: start; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); }
 .hm-why__list li:nth-child(odd) { padding-right: 1.5rem; }
 .hm-why__list li:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid var(--line); }
-.hm-why__list h3 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.hm-why__list h3 { font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 .hm-why__list p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
 @media (max-width: 1023px) {
   .hm-why__grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 479px) {
-  .hm-why__list li:nth-child(odd) { padding-right: 0.75rem; }
-  .hm-why__list li:nth-child(even) { padding-left: 0.75rem; }
+  /* one column on phones, so no reason's title is left with one word on a line */
+  .hm-why__list { grid-template-columns: minmax(0, 1fr); }
+  .hm-why__list li:nth-child(odd),
+  .hm-why__list li:nth-child(even) { padding: 1rem 0 1.125rem; border-left: 0; }
 }
 
 /* ---------- 8. Questions ---------- */

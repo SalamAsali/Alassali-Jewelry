@@ -254,8 +254,8 @@
    ========================================================================== */
 
 /* The one button. Square, one height, one type size, site wide. */
+:where(.btn) { display: inline-flex; } /* no weight, so "hidden md:inline-flex" still works on a button */
 .btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;

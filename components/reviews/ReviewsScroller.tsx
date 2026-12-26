@@ -208,7 +208,7 @@ export default function ReviewsScroller({
 
           <div
             ref={scrollRef}
-            className="flex gap-4 md:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 px-4 md:px-6 [&::-webkit-scrollbar]:hidden"
+            className="flex gap-4 md:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 px-4 md:px-6 scroll-px-4 md:scroll-px-6 [&::-webkit-scrollbar]:hidden"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {displayReviews.map((r, i) => (
