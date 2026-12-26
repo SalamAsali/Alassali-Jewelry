@@ -68,19 +68,15 @@ export default function Navigation(props?: NavigationProps) {
   ].filter((item) => CHAIN_CATALOG_ENABLED || item.dropdownType !== 'chains')
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className="sticky top-0 z-50 bg-soft-black backdrop-blur-md border-b border-glacier-grey/30 shadow-lg"
-    >
+    <nav className="sticky top-0 z-50 bg-soft-black border-b border-glacier-grey/30">
       <div className="section-container">
-        <div className="flex items-center justify-between py-2">
+        <div className="flex items-center justify-between py-3">
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <img
               src={logo}
               alt="Al-Asali Jewelry"
-              className="h-14 md:h-20 lg:h-24 w-auto"
+              className="h-10 md:h-12 w-auto"
             />
           </Link>
 
@@ -221,7 +217,7 @@ export default function Navigation(props?: NavigationProps) {
 
             <Link
               href="/custom-form"
-              className="hidden md:inline-flex items-center gap-2 bg-gradient-to-r from-glacier-grey to-glacier-grey-light text-white px-8 py-3 rounded-lg font-bold text-sm uppercase tracking-wide hover:shadow-xl hover:scale-105 transition-all duration-300"
+              className="hidden md:inline-flex btn btn--nav btn--chalk-line"
             >
               Start Your Journey
             </Link>
@@ -335,7 +331,7 @@ export default function Navigation(props?: NavigationProps) {
               <Link
                 href="/custom-form"
                 onClick={() => setIsMenuOpen(false)}
-                className="block mt-4 mx-4 text-center bg-gradient-to-r from-glacier-grey to-glacier-grey-light text-white px-8 py-3 rounded-lg font-bold"
+                className="btn btn--chalk mt-4 mx-4"
               >
                 Start Your Journey
               </Link>
@@ -343,6 +339,6 @@ export default function Navigation(props?: NavigationProps) {
           )}
         </AnimatePresence>
       </div>
-    </motion.nav>
+    </nav>
   )
 }

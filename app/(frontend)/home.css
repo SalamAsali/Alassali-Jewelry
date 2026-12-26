@@ -1,0 +1,568 @@
+/* ==========================================================================
+   Home page, rebuild of 26 Dec 2026.
+   Direction: one real piece at a time, held up on a plain ground.
+   Colors, type steps and spacing come from the tokens in globals.css.
+   Nothing with words starts hidden: every sentence is in the server HTML.
+   ========================================================================== */
+
+.hm {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+.hm :where(h1, h2, h3) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+.hm :where(p) { margin: 0; text-wrap: pretty; }
+.hm :where(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.hm-wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+/* One section wrapper: fills the screen under the header, centers its content,
+   grows if it must, never clips. */
+.hm-screen {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding-block: var(--section-y);
+}
+.hm-dark { background: var(--vault); color: var(--chalk); }
+
+/* Type: one H2, one H3, one label, one paragraph, on every section. */
+.hm-h2 { font-size: var(--h2); font-weight: 700; font-stretch: 112%; line-height: 1.08; letter-spacing: -0.015em; }
+.hm-h3 { font-size: var(--h3); font-weight: 650; line-height: 1.25; letter-spacing: -0.005em; }
+.hm-label { color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; }
+.hm-text { max-width: 68ch; color: var(--ink-2); }
+.hm-text a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.hm-text a:hover { text-decoration-thickness: 2px; }
+.hm-dark .hm-label,
+.hm-dark .hm-text { color: var(--chalk-2); }
+.hm-dark .hm-text a { color: var(--chalk); }
+.hm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.hm-link svg { transition: transform 160ms ease-out; }
+.hm-link:hover svg { transform: translateX(4px); }
+
+/* ---------- 1. Opening ---------- */
+.hm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "stage words"
+    "stage actions"
+    "base  base";
+  min-height: calc(100svh - var(--header-h));
+  background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo));
+  color: var(--ink);
+}
+.hm-hero__words { grid-area: words; align-self: end; padding: 1.5rem var(--gutter) 0 clamp(1rem, 3vw, 3.5rem); }
+.hm-hero__actions { grid-area: actions; align-self: start; padding: 2.5rem var(--gutter) 1.5rem clamp(1rem, 3vw, 3.5rem); }
+
+.hm-h1 { display: grid; gap: 0.5rem; }
+.hm-h1__big {
+  display: block;
+  font-size: clamp(3.25rem, 5.6vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.hm-h1__sub {
+  display: block;
+  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.hm-hero__line { margin-top: 1rem; color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.28em; line-height: 1.4; }
+.hm-hero__buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hm-hero__proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hm-hero__proof:hover span:last-child { text-decoration: underline; text-underline-offset: 0.2em; }
+.hm-stars { display: inline-flex; gap: 2px; }
+
+/* The picture. It is sized and placed from where the piece sits in each photo
+   (--fx, --fy), so the piece stays at the same spot on every screen and for
+   every side. --zoom is per piece, so no photo is enlarged past its sharpness. */
+.hm-stage { grid-area: stage; position: relative; min-height: 18rem; overflow: hidden; container-type: size; }
+.hm-stage__hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hm .hm-stage__hit:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+.hm-stage__hit img {
+  position: absolute;
+  /* simple fallback first, for browsers without container units */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0ms linear 260ms;
+}
+.hm-stage__hit img[data-on="true"] { z-index: 1; opacity: 1; transition: opacity 260ms ease-out; }
+@supports (width: 1cqw) {
+  .hm-stage__hit img {
+    --W: max(calc(var(--zoom, 1.4) * var(--boost, 1) * 100cqw), calc(100cqh / var(--ar, 1.3333)));
+    --H: calc(var(--W) * var(--ar, 1.3333));
+    inset: auto;
+    width: var(--W);
+    height: auto;
+    object-fit: fill;
+    left: clamp(calc(100cqw - var(--W)), calc(var(--cx, 46cqw) - var(--fx, 0.5) * var(--W)), 0px);
+    top: clamp(calc(100cqh - var(--H)), calc(var(--cy, 43cqh) - var(--fy, 0.5) * var(--H)), 0px);
+  }
+}
+
+/* The base bar: the black the glove rises out of. Label, turn, choose. */
+.hm-base {
+  grid-area: base;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.5rem clamp(1rem, 2vw, 2rem);
+  min-height: 4rem;
+  padding: 0.625rem var(--gutter);
+  background: var(--vault);
+  color: var(--chalk);
+}
+.hm-base__label { display: grid; min-width: 0; }
+.hm-base__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.hm-base__cat { color: var(--chalk-2); font-size: 0.8125rem; line-height: 1.4; }
+.hm-base__turn { display: flex; align-items: center; gap: 0.25rem; }
+.hm-base__arrow {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1.5px solid var(--line-dark);
+  background: transparent;
+  color: var(--chalk);
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.hm-base__arrow:hover { background: var(--chalk); color: var(--ink); }
+.hm-base__count {
+  min-width: 6.75rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.hm-base__pieces { display: flex; gap: 0.5rem; }
+.hm-base__thumb {
+  --t: 2.75rem;
+  position: relative;
+  width: var(--t);
+  height: var(--t);
+  padding: 0;
+  border: 1.5px solid var(--line-dark);
+  background: var(--wall);
+  overflow: hidden;
+  cursor: pointer;
+}
+.hm-base__thumb[aria-pressed="true"] { border-color: var(--chalk); box-shadow: 0 0 0 1.5px var(--chalk); }
+.hm-base__thumb img {
+  position: absolute;
+  width: calc(var(--t) * 3.4);
+  max-width: none;
+  height: auto;
+  left: calc(var(--t) / 2 - var(--fx, 0.5) * var(--t) * 3.4);
+  top: calc(var(--t) / 2 - var(--fy, 0.5) * var(--t) * 3.4 * var(--ar, 1.3333));
+}
+.hm-base__hint { color: var(--chalk-2); font-size: 0.8125rem; white-space: nowrap; }
+
+@media (min-width: 1024px) {
+  /* the photo's wall melts into the wall of the page */
+  .hm-stage {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 56%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 56%, transparent 100%);
+  }
+}
+@media (max-width: 1279px) {
+  .hm-base { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .hm-base__hint { display: none; }
+}
+@media (max-width: 1023px) {
+  .hm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(15rem, 1fr) auto auto;
+    grid-template-areas: "words" "stage" "base" "actions";
+    /* leaves a hint of the next section on phones */
+    min-height: calc(100svh - var(--header-h) - 1.25rem);
+  }
+  .hm-hero__words { align-self: auto; padding: 1.125rem var(--gutter) 0.875rem; }
+  .hm-h1 { gap: 0.25rem; }
+  .hm-h1__big { font-size: clamp(2.75rem, 13vw, 4.5rem); }
+  .hm-h1__sub { font-size: clamp(1.375rem, 6vw, 2rem); }
+  .hm-hero__line { margin-top: 0.5rem; font-size: 0.75rem; }
+  .hm-stage { --boost: 1.2; --cx: 50cqw; --cy: 46cqh; }
+  .hm-base {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "label label" "turn pieces";
+    padding: 0.625rem var(--gutter) 0.375rem;
+  }
+  .hm-base__label { grid-area: label; }
+  .hm-base__name { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+  .hm-base__cat { display: none; }
+  .hm-base__turn { grid-area: turn; }
+  .hm-base__pieces { grid-area: pieces; justify-content: flex-end; }
+  .hm-base__count { min-width: 5.75rem; font-size: 0.75rem; }
+  .hm-hero__actions { align-self: auto; padding: 0.375rem var(--gutter) 0.875rem; background: var(--vault); }
+  .hm-hero__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+  .hm-hero__actions .btn { min-height: 3rem; padding-inline: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.08em; }
+  /* on the black base the two buttons swap to their dark ground versions */
+  .hm-hero__actions .btn--ink { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+  .hm-hero__actions .btn--ink-line { border-color: rgb(244 244 241 / 0.6); color: var(--chalk); }
+  .hm-hero__proof { min-height: 2.25rem; margin-top: 0.375rem; color: var(--chalk); }
+}
+
+/* ---------- 2. What we make ---------- */
+.hm-svc { background: var(--paper); }
+.hm-svc__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  align-items: start;
+}
+.hm-svc__intro { display: grid; gap: 1rem; align-content: start; }
+
+.hm-idx { --gap: clamp(1.25rem, 2.5vw, 2.5rem); position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); column-gap: var(--gap); }
+.hm-idx__row { grid-column: 1; display: block; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.hm-idx__row:last-child { border-bottom: 1px solid var(--line); }
+.hm .hm-idx__row:focus-visible { outline: none; }
+.hm-idx__row:focus-visible .hm-idx__head { outline: 2px solid var(--ink); outline-offset: -2px; }
+.hm-idx__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: clamp(2.75rem, 5.6svh, 3.75rem);
+  padding-inline: 0.75rem;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.hm-idx__icon { flex: none; width: 1.625rem; height: 1.625rem; object-fit: contain; }
+.hm-idx__name { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); font-weight: 650; line-height: 1.2; }
+
+.hm-idx__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc((100% - var(--gap)) * 0.375 + var(--gap));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease-out, visibility 0s linear 200ms;
+}
+.hm-idx__pic { position: relative; min-height: 0; overflow: hidden; background: var(--wall); }
+.hm-idx__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.hm-idx__pic--words { display: grid; align-content: end; padding: clamp(1.25rem, 2.5vw, 2.5rem); background: var(--vault); }
+.hm-idx__pic--words p { max-width: 18ch; color: var(--chalk); font-size: clamp(1.5rem, 2.4vw, 2.5rem); font-stretch: 112%; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
+.hm-idx__cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; min-height: 4.25rem; }
+.hm-idx__cap p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.hm-idx__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: end;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .hm-idx__row[data-active="true"] .hm-idx__panel { z-index: 1; opacity: 1; visibility: visible; transition: opacity 200ms ease-out; }
+  .hm-idx__row[data-active="true"] .hm-idx__head { background: var(--ink); color: var(--chalk); }
+  .hm-idx__row[data-active="true"] .hm-idx__icon:not(.hm-idx__icon--line) { filter: invert(1); }
+  /* without scripts: the row under the pointer or the keyboard takes over */
+  .hm-idx:has(.hm-idx__row:hover, .hm-idx__row:focus-visible) .hm-idx__row[data-active="true"]:not(:hover, :focus-visible) .hm-idx__panel { opacity: 0; visibility: hidden; }
+  .hm-idx:has(.hm-idx__row:hover, .hm-idx__row:focus-visible) .hm-idx__row[data-active="true"]:not(:hover, :focus-visible) .hm-idx__head { background: transparent; color: inherit; }
+  .hm-idx:has(.hm-idx__row:hover, .hm-idx__row:focus-visible) .hm-idx__row[data-active="true"]:not(:hover, :focus-visible) .hm-idx__icon { filter: none; }
+  .hm-idx__row:hover .hm-idx__panel,
+  .hm-idx__row:focus-visible .hm-idx__panel { z-index: 2; opacity: 1; visibility: visible; }
+  .hm-idx__row:hover .hm-idx__head,
+  .hm-idx__row:focus-visible .hm-idx__head { background: var(--ink); color: var(--chalk); }
+  .hm-idx__row:hover .hm-idx__icon:not(.hm-idx__icon--line),
+  .hm-idx__row:focus-visible .hm-idx__icon:not(.hm-idx__icon--line) { filter: invert(1); }
+}
+@media (max-width: 1023px) {
+  .hm-svc__grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  /* the same ten rows, as a row of cards to swipe: one piece at a time, the next one peeking */
+  .hm-idx {
+    display: flex;
+    gap: 0.875rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .hm-idx::-webkit-scrollbar { display: none; }
+  .hm-idx__row,
+  .hm-idx__row:last-child { border: 0; }
+  .hm-idx__row {
+    flex: 0 0 min(78vw, 21rem);
+    display: grid;
+    grid-template-areas: "pic" "head" "cap";
+    grid-template-rows: auto auto 1fr;
+    scroll-snap-align: start;
+  }
+  .hm-idx__panel { display: contents; }
+  .hm-idx__pic { grid-area: pic; aspect-ratio: 4 / 3; }
+  .hm-idx__head { grid-area: head; min-height: 2.75rem; margin-top: 0.5rem; padding-inline: 0; }
+  .hm-idx__cap { grid-area: cap; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; align-items: start; min-height: 0; }
+  .hm-idx__go { justify-self: start; min-height: 2rem; }
+}
+
+/* ---------- 3. Made in Toronto ---------- */
+.hm-mit__wrap { container-type: inline-size; }
+.hm-mit__line {
+  font-size: 8.35cqw;
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.hm-mit__br { display: none; }
+.hm-mit__row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.875rem);
+  margin: clamp(1rem, 3.5svh, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-mit__row button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 44svh;
+  padding: 0;
+  border: 0;
+  background: #111;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.hm-mit__row img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 400ms ease-out; }
+.hm-mit__row button:hover img { transform: scale(1.04); }
+@media (max-width: 767px) {
+  .hm-mit__line { font-size: 17.4cqw; white-space: normal; }
+  .hm-mit__br { display: inline; }
+  .hm-mit__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-mit__row button { max-height: 22svh; }
+}
+
+/* ---------- 4. Our process ---------- */
+.hm-proc { background: var(--paper); }
+.hm-proc__head { display: grid; gap: 0.75rem; margin-bottom: clamp(1.5rem, 5svh, 3.5rem); }
+.hm-proc__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 2rem);
+  margin: 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+/* the line fills as the steps come into view */
+.hm-proc__row::before {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hm-proc__row::before {
+      animation: hm-fill 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+}
+@keyframes hm-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hm-proc__row li { display: grid; gap: 0.5rem; align-content: start; }
+.hm-proc__row p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
+.hm-proc__icon { width: 2rem; height: 2rem; object-fit: contain; }
+@media (max-width: 1023px) {
+  .hm-proc__row {
+    display: flex;
+    gap: 1.25rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .hm-proc__row::-webkit-scrollbar { display: none; }
+  .hm-proc__row::before { display: none; }
+  .hm-proc__row li { flex: 0 0 min(72vw, 18rem); scroll-snap-align: start; }
+}
+
+/* ---------- 5. The maker ---------- */
+.hm-maker {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: calc(100svh - var(--header-h));
+}
+.hm-maker__pic { position: relative; min-height: 20rem; margin: 0; padding: 0; list-style: none; }
+.hm-maker__pic li,
+.hm-maker__pic button { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hm-maker__pic button { padding: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-in; }
+.hm-maker__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.hm-maker__words {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  justify-items: start;
+  padding: var(--section-y) var(--gutter) var(--section-y) clamp(1.5rem, 4vw, 4.5rem);
+}
+@media (min-width: 1024px) {
+  /* the black behind the gloves melts into the black of the section */
+  .hm-maker__pic {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 70%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 70%, transparent 100%);
+  }
+}
+@media (max-width: 1023px) {
+  .hm-maker { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hm-maker__pic { min-height: 0; aspect-ratio: 4 / 3; max-height: 42svh; }
+  .hm-maker__words { padding: 1.5rem var(--gutter) var(--section-y); }
+}
+
+/* ---------- 6. Why ---------- */
+.hm-why { background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo)); }
+.hm-why__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
+.hm-why__head { display: grid; gap: 1rem; }
+.hm-why__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+.hm-why__list li { display: grid; gap: 0.375rem; align-content: start; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); }
+.hm-why__list li:nth-child(odd) { padding-right: 1.5rem; }
+.hm-why__list li:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.hm-why__list h3 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.hm-why__list p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
+@media (max-width: 1023px) {
+  .hm-why__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 479px) {
+  .hm-why__list li:nth-child(odd) { padding-right: 0.75rem; }
+  .hm-why__list li:nth-child(even) { padding-left: 0.75rem; }
+}
+
+/* ---------- 8. Questions ---------- */
+.hm-faq { background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo)); }
+.hm-faq__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
+.hm-faq__head { display: grid; gap: 1rem; }
+.hm-faq__list details { border-top: 1px solid var(--line); }
+.hm-faq__list details:last-child { border-bottom: 1px solid var(--line); }
+.hm-faq__list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: clamp(2.875rem, 6.2svh, 3.75rem);
+  padding-block: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+.hm-faq__list summary::-webkit-details-marker { display: none; }
+.hm-faq__list summary h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.3; text-wrap: pretty; }
+.hm-faq__plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--ink);
+  font-size: 1.125rem;
+  line-height: 1;
+  transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+.hm-faq__list details[open] .hm-faq__plus { background: var(--ink); color: var(--chalk); transform: rotate(45deg); }
+.hm-faq__a { max-width: 68ch; padding: 0 3rem 1.25rem 0; color: var(--ink-2); }
+@media (min-width: 1024px) {
+  .hm-faq__head { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+}
+@media (max-width: 1023px) {
+  .hm-faq__grid { grid-template-columns: minmax(0, 1fr); }
+  .hm-faq__a { padding-right: 0; }
+}
+
+/* ---------- 9. How to start, and how we work ---------- */
+.hm-close__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+.hm-close__start { display: grid; gap: 1.25rem; justify-items: start; }
+.hm-close__start h2 span { color: var(--chalk-2); }
+.hm-close__start .btn { margin-top: 0.75rem; }
+.hm-close__how { display: grid; gap: 1rem; padding-left: clamp(1.5rem, 4vw, 4rem); border-left: 1px solid var(--line-dark); }
+.hm-close__contact { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.hm-close__contact :where(a, span) { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--chalk); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.hm-close__contact a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.hm-close__contact span { color: var(--chalk-2); }
+.hm-close__areas { max-width: 60ch; color: var(--chalk-2); font-size: 0.875rem; line-height: 1.55; }
+@media (max-width: 1023px) {
+  .hm-close__grid { grid-template-columns: minmax(0, 1fr); }
+  .hm-close__how { padding: 1.75rem 0 0; border-top: 1px solid var(--line-dark); border-left: 0; }
+}
+
+/* ---------- The page ends on the logo's diamond ---------- */
+.hm-divider { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1rem 0; background: var(--vault); }
+.hm-divider span { flex: 1; max-width: 7.5rem; height: 1px; background: linear-gradient(90deg, transparent, rgb(142 145 150 / 0.4)); }
+.hm-divider span:last-child { background: linear-gradient(270deg, transparent, rgb(142 145 150 / 0.4)); }
+.hm-divider i { width: 6px; height: 6px; background: rgb(142 145 150 / 0.5); transform: rotate(45deg); }
+.hm-divider i:nth-child(3) { width: 8px; height: 8px; background: rgb(142 145 150 / 0.7); }

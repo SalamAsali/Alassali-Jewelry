@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Archivo } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import { getServerSideURL } from '@/lib/getURL'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
@@ -10,6 +11,15 @@ import {
   buildWebsiteSchema,
 } from '@/lib/seo/schema'
 import { fetchGoogleReviews } from '@/lib/reviews/googlePlaces'
+
+// One family for the whole site, served from the site itself. The width axis
+// gives the wide capitals used for the big words.
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  display: 'swap',
+  variable: '--font-archivo',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
@@ -37,7 +47,7 @@ export default async function RootLayout({
   const reviewsData = await fetchGoogleReviews()
 
   return (
-    <html lang="en">
+    <html lang="en" className={archivo.variable}>
       <head>
         {/* Warm up the image CDN connection — portfolio/product images are
             served from Sanity and this shaves ~150ms off the first request. */}

@@ -25,9 +25,9 @@ module.exports = {
         stone: '#D4CFC5',
       },
       fontFamily: {
-        heading: ['Cormorant Garamond', 'serif'],
-        body: ['Inter', 'sans-serif'],
-        accent: ['Playfair Display', 'serif'],
+        heading: ['var(--font-archivo)', 'system-ui', 'sans-serif'],
+        body: ['var(--font-archivo)', 'system-ui', 'sans-serif'],
+        accent: ['var(--font-archivo)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out',
