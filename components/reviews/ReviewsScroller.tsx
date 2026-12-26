@@ -7,6 +7,14 @@ import { SITE_CONFIG, OAKVILLE_LOCATION } from '@/lib/seo/siteConfig'
 import type { GoogleReview } from '@/lib/reviews/googlePlaces'
 import type { City } from '@/lib/locations'
 
+/**
+ * Joins the last two words of a review with a non-breaking space so a phone
+ * never shows the final word alone on its own line. The wording is unchanged.
+ */
+function keepLastWordsTogether(text: string): string {
+  return text.replace(/\s+(\S+)\s*$/, '\u00a0$1')
+}
+
 const FALLBACK_REVIEWS: GoogleReview[] = [
   {
     authorName: 'gray',
@@ -216,7 +224,7 @@ export default function ReviewsScroller({
                     <Star key={s} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                   ))}
                 </div>
-                <p className={`${bodyText} text-sm leading-relaxed flex-1 mb-3`}>{r.text}</p>
+                <p className={`${bodyText} text-sm leading-relaxed flex-1 mb-3`}>{keepLastWordsTogether(r.text)}</p>
                 {r.relativeTime && (
                   <div className={`${relText} text-xs`}>{r.relativeTime}</div>
                 )}
