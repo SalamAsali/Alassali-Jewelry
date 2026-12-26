@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 const whyCards: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Hammer, title: 'Set In-House', text: 'Every piece is designed, cast, set and finished in our Toronto studio. Nothing gets outsourced.' },
   { icon: Search, title: 'Checked Under the Loupe', text: 'Mohammad checks every stone under the loupe himself before it is set.' },
-  { icon: Gem, title: 'Real Stones', text: 'Natural and lab-grown diamonds, sapphires, rubies, emeralds and birthstones.' },
+  { icon: Gem, title: 'Real Stones', text: 'Natural and lab-grown diamonds and gemstones. No cubic zirconia or moissanite on any piece.' },
   { icon: ShieldCheck, title: 'Your Own Stones', text: 'We can set a gemstone you source, or reset diamonds from a family piece.' },
 ]
 
@@ -76,7 +76,7 @@ const pieces: { name: string; path: string; text: string }[] = [
   { name: 'Pendants', path: '/custom-pendants-toronto', text: 'Diamond initials, pavé name pendants and bezel-set centre stones.' },
   { name: 'Earrings', path: '/custom-earrings-toronto', text: 'Diamond studs, pavé hoops and drops with coloured gemstones.' },
   { name: 'Bracelets', path: '/custom-bracelets-toronto', text: 'Tennis bracelets, pavé bangles and diamond-accent cuffs.' },
-  { name: 'Grillz', path: '/custom-grillz-toronto', text: 'Channel-set, diamond dust and fully iced-out sets, never cubic zirconia.' },
+  { name: 'Grillz', path: '/custom-grillz-toronto', text: 'Channel-set, diamond dust and fully iced-out sets in real diamonds.' },
 ]
 
 const HEIRLOOM_HEADING = 'Heirloom Resets'
@@ -111,12 +111,16 @@ const faq: { q: string; a: string }[] = [
     a: 'Yes. We can set natural or lab-grown diamonds, sapphires, rubies, emeralds, birthstones or any gemstone you source.',
   },
   {
+    q: 'Can you set stones into jewelry from another jeweler or into a watch?',
+    a: 'Yes. We can set new stones into jewelry made elsewhere and into watches. Bring the piece to a free consultation and we will look at it with you.',
+  },
+  {
     q: 'Can you reset a family diamond into a new piece?',
     a: 'Yes. We carefully remove the stones from your existing piece and set them into your new custom design, preserving the sentiment while modernizing the look.',
   },
   {
     q: 'Should I choose a natural or lab-grown diamond?',
-    a: 'Both are real diamonds. Lab-grown stones give you a larger size for your budget, while natural diamonds hold long-term value and carry heirloom sentiment. We can show you loose stones of both during your consultation.',
+    a: 'Both are real diamonds. Lab-grown diamonds bring the price down and give you a larger size for your budget, while natural diamonds hold long-term value and carry heirloom sentiment. We never use cubic zirconia or moissanite on any piece. We can show you loose stones of both during your consultation.',
   },
   {
     q: 'How do I start a diamond setting project?',
@@ -173,7 +177,7 @@ const primaryBtn =
 
 export default function DiamondSettingPage() {
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden" data-testid="diamond-setting-landing">
+    <div className="min-h-screen bg-soft-black relative overflow-hidden text-pretty [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance" data-testid="diamond-setting-landing">
       <DotPattern />
       <DiamondPattern className="text-white" />
       <FloatingDiamonds />
