@@ -1,9 +1,6 @@
 import type { Metadata } from 'next'
 
 import NextLink from 'next/link'
-import { ArrowRight, Calendar } from 'lucide-react'
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
@@ -104,148 +101,88 @@ export default async function BlogIndex() {
     { name: 'Blog', url: `${SITE_CONFIG.url}/blog` },
   ])
 
+  const when = (date: string) => new Date(date).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })
+
+  // Section plan: 1. the heading, plain, with the topics the guides cover.
+  // 2. the newest guide, large. 3. the other guides, one row each.
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden">
-      <DotPattern />
-      <DiamondPattern className="text-white" />
-
-      <div className="relative z-10 max-w-5xl mx-auto px-4 py-20 md:py-28">
-        <header className="text-center mb-10 max-w-2xl mx-auto">
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
-            {heading}
-          </h1>
-          <p className="text-lg text-stone leading-relaxed whitespace-pre-line">{intro}</p>
-        </header>
-
-        {/* Category filter buttons */}
-        <div className="flex flex-wrap justify-center gap-2 mb-10">
-          {ALL_CATEGORIES.map((cat) => {
-            const colors = CATEGORY_COLORS[cat]
-            if (cat === 'All') {
-              return (
-                <span key={cat} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold border border-glacier-grey/40 text-glacier-grey-light bg-charcoal/50">
-                  All Guides
-                </span>
-              )
-            }
-            return (
-              <span key={cat} className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium border ${colors.bg} ${colors.text} ${colors.border}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-                {cat}
-              </span>
-            )
-          })}
+    <div className="pg">
+      <header className="pg-sec pg-wall pg-open">
+        <div className="wrap pg-stack">
+          <h1 className="pg-h1">{heading}</h1>
+          <p className="pg-text">{intro}</p>
+          {/* The topics. They are names, not buttons: nothing here filters. */}
+          <div className="pg-tags blog-topics">
+            {ALL_CATEGORIES.map((cat) => (
+              <span key={cat}>{cat === 'All' ? 'All Guides' : cat}</span>
+            ))}
+          </div>
         </div>
+      </header>
 
-        {/* Featured post — horizontal compact layout */}
-        {featured && (
-          <NextLink
-            href={`/blog/${featured.slug}`}
-            className="group flex flex-col md:flex-row gap-0 bg-charcoal/50 border border-glacier-grey/25 rounded-2xl overflow-hidden hover:border-glacier-grey/60 hover:bg-charcoal transition-all mb-6"
-          >
-            {(featured as any).coverImage && (
-              <div className="md:w-80 flex-shrink-0">
-                <img
-                  src={(featured as any).coverImage}
-                  alt={(featured as any).coverImageAlt ?? featured.title}
-                  width={640}
-                  height={360}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div className="flex flex-col justify-center p-6 md:p-8">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-glacier-grey mb-3">
-                {featured.tag && (() => {
-                  const colors = CATEGORY_COLORS[featured.tag]
-                  return colors ? (
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${colors.bg} ${colors.text} ${colors.border}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-                      {featured.tag}
-                    </span>
-                  ) : (
-                    <span className="bg-glacier-grey/10 border border-glacier-grey/20 px-3 py-1 rounded-full">{featured.tag}</span>
-                  )
-                })()}
-                {featured.date && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {new Date(featured.date).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
-                  </span>
-                )}
-                {featured.readingMinutes && <><span>·</span><span>{featured.readingMinutes} min read</span></>}
-                <span className="text-xs uppercase tracking-widest border border-glacier-grey/30 px-2 py-0.5 rounded text-glacier-grey">Featured</span>
-              </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 group-hover:text-glacier-grey-light transition-colors" style={{ fontFamily: 'var(--font-heading)' }}>
-                {featured.title}
-              </h2>
-              {featured.excerpt && <p className="text-stone text-sm leading-relaxed mb-4">{featured.excerpt}</p>}
-              <span className="inline-flex items-center gap-1 text-glacier-grey text-sm font-medium group-hover:gap-2 transition-all">
-                Read the guide <ArrowRight className="w-4 h-4" />
-              </span>
-            </div>
-          </NextLink>
-        )}
-
-        {/* Remaining posts */}
-        <div className="space-y-4">
-          {posts.slice(1).map((post) => {
-            const colors = post.tag ? CATEGORY_COLORS[post.tag] : null
-            const cover = (post as any).coverImage
-            return (
-              <NextLink
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="group flex flex-col sm:flex-row gap-0 bg-charcoal/50 border border-glacier-grey/20 rounded-2xl overflow-hidden hover:border-glacier-grey/60 hover:bg-charcoal transition-all"
-              >
-                {cover && (
-                  <div className="sm:w-56 flex-shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cover}
-                      alt={(post as any).coverImageAlt ?? post.title}
-                      width={448}
-                      height={252}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <div className="flex flex-col justify-center p-5 md:p-6">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs text-glacier-grey mb-2.5">
-                    {post.tag && colors ? (
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${colors.bg} ${colors.text} ${colors.border}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-                        {post.tag}
-                      </span>
-                    ) : post.tag ? (
-                      <span className="bg-glacier-grey/10 border border-glacier-grey/20 px-3 py-1 rounded-full">{post.tag}</span>
-                    ) : null}
-                    {post.date && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {new Date(post.date).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
-                      </span>
-                    )}
-                    {post.readingMinutes && <><span>·</span><span>{post.readingMinutes} min read</span></>}
-                  </div>
-                  <h2 className="text-lg md:text-xl font-bold text-white mb-1.5 group-hover:text-glacier-grey-light transition-colors" style={{ fontFamily: 'var(--font-heading)' }}>
-                    {post.title}
-                  </h2>
-                  {post.excerpt && <p className="text-stone text-sm leading-relaxed mb-3 line-clamp-2">{post.excerpt}</p>}
-                  <span className="inline-flex items-center gap-1 text-glacier-grey text-sm font-medium group-hover:gap-2 transition-all">
-                    Read the guide <ArrowRight className="w-4 h-4" />
-                  </span>
+      <section className="pg-sec">
+        <div className="wrap">
+          {/* Featured post */}
+          {featured && (
+            <NextLink href={`/blog/${featured.slug}`} className="blog-row blog-row--first">
+              {(featured as any).coverImage && (
+                <div className="blog-row__pic">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={(featured as any).coverImage}
+                    alt={(featured as any).coverImageAlt ?? featured.title}
+                    width={640}
+                    height={360}
+                  />
                 </div>
-              </NextLink>
-            )
-          })}
-        </div>
+              )}
+              <div className="blog-row__words">
+                <div className="blog-meta">
+                  {featured.tag && <span>{featured.tag}</span>}
+                  {featured.date && <span>{when(featured.date)}</span>}
+                  {featured.readingMinutes && <><span>·</span><span>{featured.readingMinutes} min read</span></>}
+                  <span className="blog-flag">Featured</span>
+                </div>
+                <h2 className="pg-h2">{featured.title}</h2>
+                {featured.excerpt && <p className="pg-text">{featured.excerpt}</p>}
+                <span className="blog-go">Read the guide</span>
+              </div>
+            </NextLink>
+          )}
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
-        />
-      </div>
+          {/* Remaining posts */}
+          <div className="blog-list">
+            {posts.slice(1).map((post) => {
+              const cover = (post as any).coverImage
+              return (
+                <NextLink key={post.slug} href={`/blog/${post.slug}`} className="blog-row">
+                  {cover && (
+                    <div className="blog-row__pic">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover} alt={(post as any).coverImageAlt ?? post.title} width={448} height={252} loading="lazy" />
+                    </div>
+                  )}
+                  <div className="blog-row__words">
+                    <div className="blog-meta">
+                      {post.tag ? <span>{post.tag}</span> : null}
+                      {post.date && <span>{when(post.date)}</span>}
+                      {post.readingMinutes && <><span>·</span><span>{post.readingMinutes} min read</span></>}
+                    </div>
+                    <h2 className="pg-h3 blog-row__title">{post.title}</h2>
+                    {post.excerpt && <p className="pg-text">{post.excerpt}</p>}
+                    <span className="blog-go">Read the guide</span>
+                  </div>
+                </NextLink>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
     </div>
   )
 }

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
 const bespokeCategories = [
   { name: 'Engagement Rings', path: '/custom-engagement-rings', icon: '/images/icons/engagement-rings.svg' },
@@ -65,13 +64,13 @@ export default function BlogSidebar() {
   }, [headings])
 
   return (
-    <aside className="hidden lg:block w-72 xl:w-80 flex-shrink-0">
-      <div className="sticky top-24 space-y-8 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin">
+    <aside className="blog-side">
+      <div className="blog-side__stick">
         {/* Table of Contents */}
         {headings.length > 0 && (
           <nav>
-            <h3 className="text-xs uppercase tracking-widest text-glacier-grey font-medium mb-4">Table of Contents</h3>
-            <ul className="space-y-2 border-l border-glacier-grey/20">
+            <h3 className="pg-h3">Table of Contents</h3>
+            <ul className="blog-toc">
               {headings.map(({ id, text }) => (
                 <li key={id}>
                   <a
@@ -80,11 +79,7 @@ export default function BlogSidebar() {
                       e.preventDefault()
                       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
                     }}
-                    className={`block pl-4 py-1 text-sm transition-colors duration-200 border-l-2 -ml-px ${
-                      activeId === id
-                        ? 'border-glacier-grey text-white font-medium'
-                        : 'border-transparent text-stone hover:text-glacier-grey'
-                    }`}
+                    className={activeId === id ? 'blog-toc__a blog-toc__a--on' : 'blog-toc__a'}
                   >
                     {text}
                   </a>
@@ -96,21 +91,13 @@ export default function BlogSidebar() {
 
         {/* Custom Orders */}
         <div>
-          <h3 className="text-xs uppercase tracking-widest text-glacier-grey font-medium mb-4">Custom Orders</h3>
-          <ul className="space-y-1.5">
+          <h3 className="pg-h3">Custom Orders</h3>
+          <ul className="blog-orders">
             {bespokeCategories.map((cat) => (
               <li key={cat.path}>
-                <Link
-                  href={cat.path}
-                  className="group flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-stone hover:text-white hover:bg-charcoal/50 transition-all"
-                >
-                  <img
-                    src={cat.icon}
-                    alt=""
-                    className="w-5 h-5 object-contain opacity-60 group-hover:opacity-100 transition-opacity"
-                  />
+                <Link href={cat.path}>
+                  <img src={cat.icon} alt="" width={22} height={22} />
                   <span>{cat.name}</span>
-                  <ArrowRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
               </li>
             ))}

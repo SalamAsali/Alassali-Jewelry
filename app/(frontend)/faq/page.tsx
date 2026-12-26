@@ -1,5 +1,3 @@
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
 import FaqAccordion, { FaqAccordionCategory } from '@/components/faq/FaqAccordion'
 import { getFaq } from '@/lib/getFaq'
 import JsonLd from '@/components/seo/JsonLd'
@@ -87,31 +85,19 @@ export default async function FAQPage() {
           { name: 'FAQ', url: `${SITE_CONFIG.url}/faq` },
         ]),
       ]} />
-      <div className="relative bg-soft-black text-white py-24 overflow-hidden">
-        <DotPattern />
-        <DiamondPattern className="text-white" />
-        <div className="section-container relative z-10">
-          <div className="text-center">
-            <h1
-              className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6"
-              style={{
-                fontFamily: 'var(--font-heading)',
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #8B7D6B 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              {heading}
-            </h1>
-            <p className="text-lg text-stone max-w-3xl mx-auto whitespace-pre-line">{intro}</p>
+      {/* Section plan: 1. the heading, plain. 2. the questions by topic, each topic a row. */}
+      <div className="pg">
+        <section className="pg-sec pg-wall pg-open">
+          <div className="wrap pg-stack">
+            <h1 className="pg-h1">{heading}</h1>
+            <p className="pg-text">{intro}</p>
           </div>
-        </div>
-      </div>
-      <div className="bg-white py-24">
-        <div className="section-container max-w-4xl">
-          <FaqAccordion data={data} />
-        </div>
+        </section>
+        <section className="pg-sec">
+          <div className="wrap">
+            <FaqAccordion data={data} />
+          </div>
+        </section>
       </div>
     </>
   )

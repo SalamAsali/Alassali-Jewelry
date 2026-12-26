@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { MapPin, Phone, Clock, CalendarClock, Navigation, ArrowRight } from 'lucide-react'
+import { MapPin, Phone, Clock, Navigation } from 'lucide-react'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
@@ -59,110 +59,78 @@ const locations = [
 
 export default function LocationsPage() {
   return (
-    <div>
-      {/* Hero */}
-      <section className="bg-soft-black py-20 sm:py-28">
-        <div className="section-container text-center">
-          <h1 className="heading-hero text-white mb-6">Our Locations</h1>
-          <p className="text-lg text-stone max-w-2xl mx-auto leading-relaxed">
+    <div className="pg">
+      {/* Section plan: 1. the heading, plain. 2. the two studios side by side, each with its details first and its map under them. */}
+      <section className="pg-sec pg-wall pg-open">
+        <div className="wrap pg-stack">
+          <h1 className="pg-h1">Our Locations</h1>
+          <p className="pg-text">
             Visit us at our Toronto or Oakville studio. Every piece is handcrafted in-house by master jewelers. Book your free consultation today.
           </p>
         </div>
       </section>
 
-      {/* Locations Grid */}
-      <section className="py-16 sm:py-20">
-        <div className="section-container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {locations.map((loc) => (
-              <div key={loc.name} className="rounded-xl border-2 border-soft-black overflow-hidden">
-                {/* Map with GBP pin */}
-                <div className="relative h-[300px] bg-warm-white">
-                  <iframe
-                    src={loc.mapEmbed}
-                    className="absolute inset-0 w-full h-full border-0"
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title={`${loc.name} studio location | Al-Asali Custom Jewelry`}
-                  />
+      <section className="pg-sec">
+        <div className="wrap loc-grid">
+          {locations.map((loc) => (
+            <article key={loc.name} className="loc">
+              <h2 className="pg-h2">{loc.name}</h2>
+
+              {/* By Appointment Only — most important detail */}
+              <div className="loc__appt">
+                <div>
+                  <p className="pg-lead">By Appointment Only</p>
+                  <p className="pg-text">Call ahead to book your private visit</p>
                 </div>
+                <a href={`tel:${loc.phone.replace(/[^0-9+]/g, '')}`} className="btn btn--ink">
+                  <Phone width={16} height={16} aria-hidden="true" />
+                  {loc.phone}
+                </a>
+              </div>
 
-                {/* Info */}
-                <div className="p-6 sm:p-8">
-                  <div className="mb-5">
-                    <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-deep-charcoal">{loc.name}</h2>
+              <div className="loc__facts">
+                <div className="loc__fact">
+                  <MapPin width={18} height={18} aria-hidden="true" />
+                  <div>
+                    <p>{loc.address}</p>
+                    <p>{loc.city}</p>
                   </div>
-
-                  {/* By Appointment Only — most important detail */}
-                  <div className="mb-6 rounded-xl bg-glacier-grey/10 border-2 border-glacier-grey/40 p-4 sm:p-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-glacier-grey/15 flex items-center justify-center flex-shrink-0">
-                          <CalendarClock className="w-5 h-5 text-glacier-grey" />
-                        </div>
-                        <div>
-                          <p className="font-heading text-base sm:text-lg font-bold text-deep-charcoal uppercase tracking-wide leading-tight">By Appointment Only</p>
-                          <p className="text-xs text-charcoal/70">Call ahead to book your private visit</p>
-                        </div>
+                </div>
+                <div className="loc__fact">
+                  <Clock width={18} height={18} aria-hidden="true" />
+                  <div className="loc__hours">
+                    {loc.hours.map((h) => (
+                      <div key={h.days}>
+                        <span>{h.days}</span>
+                        <span>{h.time}</span>
                       </div>
-                      <a
-                        href={`tel:${loc.phone.replace(/[^0-9+]/g, '')}`}
-                        className="sm:ml-auto inline-flex items-center justify-center gap-2 bg-glacier-grey text-white px-5 py-3 rounded-lg font-bold text-sm whitespace-nowrap hover:bg-glacier-grey-light hover:shadow-lg transition-all duration-300"
-                      >
-                        <Phone className="w-4 h-4" />
-                        {loc.phone}
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 mb-6">
-                    {/* Address */}
-                    <div className="flex items-start gap-3">
-                      <MapPin className="w-5 h-5 text-glacier-grey flex-shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium text-deep-charcoal">{loc.address}</p>
-                        <p className="text-sm text-glacier-grey">{loc.city}</p>
-                      </div>
-                    </div>
-
-                    {/* Hours */}
-                    <div className="flex items-start gap-3">
-                      <Clock className="w-5 h-5 text-glacier-grey flex-shrink-0 mt-0.5" />
-                      <div className="w-full">
-                        {loc.hours.map((h) => (
-                          <div key={h.days} className="flex justify-between gap-4 text-sm">
-                            <span className="text-deep-charcoal font-medium">{h.days}</span>
-                            <span className={h.time === 'Closed' ? 'text-glacier-grey italic' : 'text-charcoal'}>{h.time}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Buttons */}
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Link
-                      href={loc.cta.href}
-                      className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-glacier-grey to-glacier-grey-light text-white px-6 py-3 rounded-lg font-bold text-sm uppercase tracking-wide hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
-                    >
-                      {loc.cta.label}
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                    <a
-                      href={loc.mapUrl}
-                      target="_blank"
-                      rel="nofollow noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 border-2 border-soft-black text-deep-charcoal px-6 py-3 rounded-lg font-bold text-sm uppercase tracking-wide hover:bg-soft-black hover:text-white transition-all duration-300"
-                    >
-                      <Navigation className="w-4 h-4" />
-                      Get Directions
-                    </a>
+                    ))}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+
+              <div className="loc__links">
+                <Link href={loc.cta.href} className="btn btn--ink-line">
+                  {loc.cta.label}
+                </Link>
+                <a href={loc.mapUrl} target="_blank" rel="nofollow noopener noreferrer" className="btn btn--ink-line">
+                  <Navigation width={16} height={16} aria-hidden="true" />
+                  Get Directions
+                </a>
+              </div>
+
+              {/* Map with GBP pin */}
+              <div className="loc__map">
+                <iframe
+                  src={loc.mapEmbed}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title={`${loc.name} studio location | Al-Asali Custom Jewelry`}
+                />
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

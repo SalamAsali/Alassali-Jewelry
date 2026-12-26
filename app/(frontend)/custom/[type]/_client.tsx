@@ -947,10 +947,10 @@ function PortalForm() {
   // Styles
   // ---------------------------------------------------------------------------
 
-  const cardBase = 'flex flex-col items-center justify-center rounded-xl border-2 transition-all cursor-pointer'
-  const cardSelected = 'bg-glacier-grey/20 border-glacier-grey shadow-lg shadow-glacier-grey/20'
-  const cardUnselected = 'bg-charcoal/50 border-glacier-grey/20 hover:border-glacier-grey/50 hover:bg-charcoal'
-  const inputClass = 'w-full px-4 py-3 rounded-lg bg-charcoal border-2 border-glacier-grey/50 text-white placeholder-stone focus:border-glacier-grey focus:ring-2 focus:ring-glacier-grey/40 transition-all outline-none'
+  const cardBase = 'fm-card'
+  const cardSelected = 'fm-card--on'
+  const cardUnselected = 'fm-card--off'
+  const inputClass = 'fm-input'
 
   const slideVariants = {
     enter: (d: number) => ({ x: d > 0 ? 80 : -80, opacity: 0 }),
@@ -1056,23 +1056,22 @@ function PortalForm() {
   // =========================================================================
 
   return (
-    <div className="h-[calc(100dvh-56px)] md:h-[calc(100dvh-72px)] lg:h-[calc(100dvh-80px)] bg-soft-black relative overflow-hidden flex flex-col" data-testid="custom-form-hero">
+    <div className="fm" data-testid="custom-form-hero">
       <DotPattern />
       <DiamondPattern className="text-white" />
       <FloatingDiamonds />
 
       {/* Progress line */}
-      <div className="relative z-20 w-full shrink-0">
-        <div className="h-1 bg-charcoal">
-          <motion.div className="h-full bg-gradient-to-r from-glacier-grey to-glacier-grey-light" animate={{ width: `${progress}%` }} transition={{ duration: 0.4, ease: 'easeOut' }} />
+      <div className="fm-progress">
+        <div>
+          <motion.div className="fm-progress__bar" animate={{ width: `${progress}%` }} transition={{ duration: 0.4, ease: 'easeOut' }} />
         </div>
       </div>
 
       {/* Compact header */}
-      <div className="relative z-10 text-center pt-5 pb-3 px-4 shrink-0">
-        <div className="inline-flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-glacier-grey" />
-          <h1 className="text-xs uppercase tracking-widest text-glacier-grey font-medium m-0">
+      <div className="fm-head">
+        <div>
+          <h1 className="fm-title">
             {config ? `Start Your ${config.title} Project` : 'Start Your Custom Jewelry Project'}
           </h1>
         </div>
@@ -1400,21 +1399,21 @@ function PortalForm() {
       <div className="relative z-10 shrink-0 px-4 pb-6 pt-3" data-testid="form-navigation">
         <div className="max-w-2xl mx-auto flex justify-between items-center">
           {!isFirst ? (
-            <button type="button" onClick={goBack} className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-white/5 border border-glacier-grey/30 text-white hover:bg-white/10 transition-all font-medium text-sm">
+            <button type="button" onClick={goBack} className="btn btn--chalk-line fm-nav">
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
           ) : <div />}
 
           {currentStep === 'review' ? (
-            <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="px-8 py-2.5 rounded-lg bg-glacier-grey text-white hover:bg-glacier-grey-light transition-all font-semibold shadow-lg hover:shadow-xl text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="btn btn--chalk fm-nav">
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </button>
           ) : needsManualNext ? (
-            <button type="button" onClick={goNext} className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-glacier-grey text-white hover:bg-glacier-grey-light transition-all font-semibold shadow-lg hover:shadow-xl text-sm">
+            <button type="button" onClick={goNext} className="btn btn--chalk fm-nav">
               Next <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
-            <button type="button" onClick={goNext} className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-white/5 border border-glacier-grey/30 text-glacier-grey hover:bg-white/10 transition-all font-medium text-sm">
+            <button type="button" onClick={goNext} className="btn btn--chalk-line fm-nav">
               Skip <ArrowRight className="w-4 h-4" />
             </button>
           )}

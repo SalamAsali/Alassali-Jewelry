@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import NextLink from 'next/link'
 import {
   ArrowRight, Circle, Link as LinkIcon, CircleDot, Flame, Sparkles, Scroll,
   MapPin, Phone, Clock, Search, ShieldCheck, Gem, Star, Calendar,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
-import FloatingDiamonds from '@/components/FloatingDiamonds'
 import ClientLiveReviewsStrip from '@/components/reviews/ClientLiveReviewsStrip'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
@@ -215,220 +213,187 @@ const primaryBtn =
   'inline-flex items-center gap-2 bg-glacier-grey text-white px-10 py-4 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-glacier-grey-light transition-all duration-300 shadow-xl hover:shadow-2xl'
 
 export default function JewelryRepairPage() {
+  // Section plan: 1. opening words on black with the two ways to start. 2. why us, with the page's
+  // opening paragraph. 3. the services, six groups. 4. how a repair works, steps on one line.
+  // 5. care for pieces made here. 6. reviews. 7. the studio: address, hours, booking. 8. questions.
+  // 9. the closing band.
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden text-pretty [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance [&_li_span]:text-balance [&_p.text-sm]:text-balance" data-testid="repair-landing">
-      <DotPattern />
-      <DiamondPattern className="text-white" />
-      <FloatingDiamonds />
-
-      <div className="relative z-10">
-        {/* ===== HERO ===== */}
-        <section className="min-h-[70vh] flex items-center justify-center text-center px-4 py-20">
-          <div className="max-w-4xl">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6" style={headingFont}>
-              {H1}
-            </h1>
-            <p className="text-xl md:text-2xl text-stone font-light mb-10 max-w-3xl mx-auto leading-relaxed">
-              {HERO_SUB}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <NextLink href={FORM_HREF} className={primaryBtn}>
-                Request a Repair <ArrowRight className="w-5 h-5" />
-              </NextLink>
-              <a
-                href={`tel:${SITE_CONFIG.phone}`}
-                className="inline-flex items-center justify-center gap-2 bg-white/10 border-2 border-white text-white px-10 py-4 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-soft-black transition-all duration-300"
-              >
-                <Phone className="w-4 h-4" /> {SITE_CONFIG.phoneDisplay}
-              </a>
-            </div>
+    <div className="pg" data-testid="repair-landing">
+      {/* ===== HERO ===== */}
+      <section className="pg-sec pg-dark city-open">
+        <div className="wrap pg-stack">
+          <h1 className="pg-h1">{H1}</h1>
+          <p className="pg-text svc-sub">{HERO_SUB}</p>
+          <div className="city-buttons">
+            <NextLink href={FORM_HREF} className="btn btn--chalk" data-hero-cta>
+              Request a Repair
+            </NextLink>
+            <a href={`tel:${SITE_CONFIG.phone}`} className="btn btn--chalk-line">
+              <Phone width={16} height={16} aria-hidden="true" /> {SITE_CONFIG.phoneDisplay}
+            </a>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== WHY CHOOSE AL-ASALI ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-14" style={headingFont}>
-              Why Choose Al-Asali
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {whyCards.map(({ icon: CardIcon, title, text }) => (
-                <div key={title} className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-6 text-center hover:border-glacier-grey/40 transition-all">
-                  <div className="w-14 h-14 rounded-full bg-glacier-grey/10 border border-glacier-grey/30 flex items-center justify-center mx-auto mb-4">
-                    <CardIcon className="w-7 h-7 text-glacier-grey" />
-                  </div>
-                  <h3 className="text-white font-bold mb-2">{title}</h3>
-                  <p className="text-stone text-sm leading-relaxed">{text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      {/* ===== WHY CHOOSE AL-ASALI, with the intro ===== */}
+      <section className="pg-sec">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">
+            Why Choose <span className="pg-nw">Al-Asali</span>
+          </h2>
+          <p className="pg-text">{INTRO}</p>
+          <ul className="pg-items pg-items--2">
+            {whyCards.map(({ title, text }) => (
+              <li key={title}>
+                <h3 className="pg-h3">{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* ===== INTRO ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <p className="text-lg text-stone leading-relaxed">{INTRO}</p>
-          </div>
-        </section>
-
-        {/* ===== SERVICES ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10" id="services">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className={h2Class} style={headingFont}>Repair and Cleaning Services</h2>
-              <p className="text-stone max-w-2xl mx-auto">Not sure what your piece needs? Send a photo and we will tell you.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {serviceGroups.map(({ icon: GroupIcon, title, items }) => (
-                <div key={title} className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-7 hover:border-glacier-grey/40 transition-all">
-                  <div className="flex items-center gap-3 mb-5">
-                    <div className="w-11 h-11 rounded-full bg-glacier-grey/10 border border-glacier-grey/30 flex items-center justify-center flex-shrink-0">
-                      <GroupIcon className="w-5 h-5 text-glacier-grey" />
-                    </div>
-                    <h3 className="text-white text-xl font-bold" style={headingFont}>{title}</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {items.map((item) => (
-                      <li key={item.name} className="text-sm leading-relaxed">
-                        <span className="text-white font-semibold">{item.name}.</span>{' '}
-                        <span className="text-stone">{item.desc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===== PROCESS ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className={h2Class} style={headingFont}>How a Repair Works</h2>
-            </div>
-            <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {steps.map(({ icon: StepIcon, label, desc }, i) => (
-                <li key={label} className="flex flex-col items-center justify-center p-5 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                  <StepIcon className="w-7 h-7 mb-2 text-glacier-grey/60" />
-                  <span className="text-white font-medium text-xs text-center mb-1">{i + 1}. {label}</span>
-                  <span className="text-stone text-[11px] text-center">{desc}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ===== AFTERCARE FOR OUR OWN PIECES ===== */}
-        <section className="py-16 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-3xl mx-auto">
-            <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-8 text-center">
-              <h2 className="text-xl font-bold text-white mb-3" style={headingFont}>{AFTERCARE_HEADING}</h2>
-              <p className="text-stone text-sm leading-relaxed">{AFTERCARE}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* ===== TESTIMONIALS (live Google reviews, same as service pages) ===== */}
-        <ClientLiveReviewsStrip city="toronto" heading="What Our Toronto Clients Say" />
-
-        {/* ===== VISIT THE STUDIO ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className={h2Class} style={headingFont}>Visit Our Toronto Studio</h2>
-              <p className="text-stone max-w-2xl mx-auto">Repairs are seen by appointment only, so we can give your piece our full attention.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8">
-                <MapPin className="w-6 h-6 text-glacier-grey mb-4" />
-                <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">Address</div>
-                <p className="text-white text-sm leading-relaxed mb-3">624 Vaughan Rd<br />York, Toronto, ON M6E 2X3</p>
-                <a href={SITE_CONFIG.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline">
-                  Open in Google Maps →
-                </a>
-              </div>
-              <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8">
-                <Clock className="w-6 h-6 text-glacier-grey mb-4" />
-                <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">Hours, by appointment</div>
-                <ul className="text-sm space-y-1.5">
-                  <li className="flex justify-between gap-4"><span className="text-stone">Mon to Fri</span><span className="text-white">11 am to 7 pm</span></li>
-                  <li className="flex justify-between gap-4"><span className="text-stone">Saturday</span><span className="text-white">11 am to 5 pm</span></li>
-                  <li className="flex justify-between gap-4"><span className="text-stone">Sunday</span><span className="text-white">Closed</span></li>
+      {/* ===== SERVICES ===== */}
+      <section id="services" className="pg-sec pg-wall">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">Repair and Cleaning Services</h2>
+          <p className="pg-text pg-split__wide">Not sure what your piece needs? Send a photo and we will tell you.</p>
+          <div className="pg-items pg-items--3 pg-split__wide">
+            {serviceGroups.map(({ title, items }) => (
+              <div key={title}>
+                <h3 className="pg-h3">{title}</h3>
+                <ul className="svc-list">
+                  {items.map((item) => (
+                    <li key={item.name}>
+                      <span className="svc-list__name">{item.name}.</span>{' '}
+                      <span>{item.desc}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
-              <div className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8">
-                <Phone className="w-6 h-6 text-glacier-grey mb-4" />
-                <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">Book a time</div>
-                <a href={`tel:${SITE_CONFIG.phone}`} className="block text-white text-lg font-semibold mb-3 hover:text-glacier-grey" style={headingFont}>
-                  {SITE_CONFIG.phoneDisplay}
-                </a>
-                <p className="text-stone text-sm leading-relaxed">Or send photos through our inquiry form. Choose Other as the piece type and describe the repair.</p>
-              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== PROCESS ===== */}
+      <section className="pg-sec">
+        <div className="wrap pg-stack pg-stack--wide">
+          <h2 className="pg-h2">How a Repair Works</h2>
+          <ol className="svc-steps" style={{ '--steps': steps.length } as CSSProperties}>
+            {steps.map(({ label, desc }, i) => (
+              <li key={label}>
+                <span className="svc-steps__name">{i + 1}. {label}</span>
+                <span className="svc-steps__desc">{desc}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ===== AFTERCARE FOR OUR OWN PIECES ===== */}
+      <section className="pg-sec pg-wall">
+        <div className="wrap pg-spec">
+          <div className="pg-spec__head">
+            <h2 className="pg-h2">{AFTERCARE_HEADING}</h2>
+          </div>
+          <div className="pg-spec__body">
+            <p className="pg-text">{AFTERCARE}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== TESTIMONIALS (live Google reviews, same as service pages) ===== */}
+      <ClientLiveReviewsStrip city="toronto" heading="What Our Toronto Clients Say" variant="light" />
+
+      {/* ===== VISIT THE STUDIO ===== */}
+      <section className="pg-sec pg-dark">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">Visit Our Toronto Studio</h2>
+          <p className="pg-text pg-split__wide">Repairs are seen by appointment only, so we can give your piece our full attention.</p>
+          <div className="pg-items pg-items--3 pg-split__wide">
+            <div>
+              <div className="pg-over">Address</div>
+              <p className="svc-fact">624 Vaughan Rd<br />York, Toronto, ON M6E 2X3</p>
+              <a href={SITE_CONFIG.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="pg-a">
+                Open in Google Maps
+              </a>
+            </div>
+            <div>
+              <div className="pg-over">Hours, by appointment</div>
+              <ul className="loc__hours svc-hours">
+                <li><span>Mon to Fri</span><span>11 am to 7 pm</span></li>
+                <li><span>Saturday</span><span>11 am to 5 pm</span></li>
+                <li><span>Sunday</span><span>Closed</span></li>
+              </ul>
+            </div>
+            <div>
+              <div className="pg-over">Book a time</div>
+              <a href={`tel:${SITE_CONFIG.phone}`} className="svc-phone">
+                {SITE_CONFIG.phoneDisplay}
+              </a>
+              <p>Or send photos through our inquiry form. Choose Other as the piece type and describe the repair.</p>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== FAQ (answers in the HTML; FAQPage schema mirrors this list) ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-12" style={headingFont}>
-              Jewelry Repair FAQs
-            </h2>
-            <div className="space-y-3">
-              {faq.map((item) => (
-                <details key={item.q} className="group bg-charcoal/50 border border-glacier-grey/20 rounded-xl overflow-hidden hover:border-glacier-grey/40 transition-colors">
-                  <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none">
-                    <h3 className="text-white font-bold text-sm md:text-base">{item.q}</h3>
-                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-glacier-grey flex items-center justify-center text-white group-open:rotate-45 transition-transform">+</span>
-                  </summary>
-                  <div className="px-5 pb-5 text-stone text-sm leading-relaxed">{item.a}</div>
-                </details>
-              ))}
-            </div>
+      {/* ===== FAQ (answers in the HTML; FAQPage schema mirrors this list) ===== */}
+      <section className="pg-sec pg-wall">
+        <div className="wrap pg-stack pg-stack--wide">
+          <h2 className="pg-h2">Jewelry Repair FAQs</h2>
+          <div className="pg-faq pg-faq--2">
+            {faq.map((item) => (
+              <details key={item.q}>
+                <summary>
+                  <h3>{item.q}</h3>
+                  <span className="pg-faq__plus" aria-hidden="true">+</span>
+                </summary>
+                <div className="pg-faq__a">{item.a}</div>
+              </details>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== CTA + RELATED PAGES ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4" style={headingFont}>
-              Ready to Get Your Piece Back?
-            </h2>
-            <p className="text-stone mb-8 max-w-xl mx-auto">
-              Send us a few photos and a short note about what happened. We will get back to you about the next step.
-            </p>
-            <NextLink href={FORM_HREF} className={`${primaryBtn} mb-12`}>
-              Request a Repair <ArrowRight className="w-5 h-5" />
-            </NextLink>
-            <div className="flex flex-wrap justify-center gap-6 pt-4 border-t border-glacier-grey/10">
-              <span className="text-stone text-sm">Also explore:</span>
+      {/* ===== CTA + RELATED PAGES + LOCAL TRUST ===== */}
+      <section className="pg-sec pg-dark">
+        <div className="wrap">
+          <div className="pg-close">
+            <div className="pg-stack">
+              <h2 className="pg-h2">Ready to Get Your Piece Back?</h2>
+              <p className="pg-text">
+                Send us a few photos and a short note about what happened. We will get back to you about the next step.
+              </p>
+              <NextLink href={FORM_HREF} className="btn btn--chalk">
+                Request a Repair
+              </NextLink>
+            </div>
+            <div className="pg-close__more">
+              <span className="pg-over">Also explore:</span>
               {relatedPages.map((page) => (
-                <NextLink key={page.path} href={page.path} className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline transition-all">
-                  {page.name} →
+                <NextLink key={page.path} href={page.path} className="pg-a">
+                  {page.name}
                 </NextLink>
               ))}
             </div>
           </div>
-        </section>
-
-        {/* ===== LOCAL TRUST ===== */}
-        <section className="py-12 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <MapPin className="w-4 h-4 text-glacier-grey" />
-              <span className="text-stone text-sm">Toronto studio, serving the Greater Toronto Area</span>
-            </div>
-            <div className="flex items-center justify-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              ))}
-              <span className="text-stone text-sm ml-2">5.0 on Google Reviews</span>
-            </div>
+          <div className="pg-trust">
+            <span>
+              <MapPin width={16} height={16} aria-hidden="true" />
+              Toronto studio, serving the Greater Toronto Area
+            </span>
+            <span>
+              <span className="pg-stars" aria-hidden="true">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} width={16} height={16} fill="currentColor" strokeWidth={0} />
+                ))}
+              </span>
+              5.0 on Google Reviews
+            </span>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <script
         type="application/ld+json"
