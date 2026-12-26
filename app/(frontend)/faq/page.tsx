@@ -42,7 +42,7 @@ const FALLBACK_DATA: FaqAccordionCategory[] = [
     questions: [
       { id: 'care-1', question: 'How do I care for my jewelry?', answer: 'We provide detailed care instructions with every purchase. Generally, store jewelry in a soft pouch, avoid harsh chemicals, and clean with a soft cloth. Professional cleaning is recommended annually.' },
       { id: 'care-2', question: 'Do you offer resizing?', answer: 'Yes. We offer free resizing for the first 30 days. After that, resizing is a paid service.' },
-      { id: 'care-3', question: 'What is your warranty?', answer: 'All jewelry comes with a lifetime warranty against manufacturing defects. Normal wear and tear is not covered, but we offer repair services at reasonable rates.' },
+      { id: 'care-3', question: 'What is your warranty?', answer: 'Every piece we craft includes free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.' },
     ],
   },
 ]

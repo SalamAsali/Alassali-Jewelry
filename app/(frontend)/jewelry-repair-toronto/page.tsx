@@ -130,7 +130,7 @@ const steps: { icon: LucideIcon; label: string; desc: string }[] = [
 
 const AFTERCARE_HEADING = 'Made With Us?'
 const AFTERCARE =
-  'Pieces we craft come with a lifetime warranty against manufacturing defects, free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.'
+  'Pieces we craft come with free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.'
 
 const faq: { q: string; a: string }[] = [
   {
@@ -147,7 +147,7 @@ const faq: { q: string; a: string }[] = [
   },
   {
     q: 'Is repair work covered for pieces you made?',
-    a: 'Pieces we craft come with a lifetime warranty against manufacturing defects, free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.',
+    a: 'Pieces we craft come with free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.',
   },
   {
     q: 'Can you fix or refit my grillz?',
