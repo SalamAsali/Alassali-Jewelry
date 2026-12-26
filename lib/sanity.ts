@@ -61,14 +61,25 @@ export interface PortfolioCategory {
   order?: number
 }
 
+export type PortfolioCarouselImage = SanityImage & { _type?: 'image'; _key?: string }
+
+export interface PortfolioCarouselVideo {
+  _type: 'portfolioVideo'
+  _key?: string
+  file?: { asset?: { url?: string; mimeType?: string } | null } | null
+  poster?: SanityImage | null
+}
+
 export interface PortfolioItem {
   _id: string
   name: string
   slug?: { current: string }
   image: SanityImage
-  additionalImages?: SanityImage[]
-  /** Optional short clip (Sanity file field `video`), shown as the second slide. */
-  video?: { asset?: { url?: string; mimeType?: string } | null } | null
+  /**
+   * Carousel after the main photo, in slider order. Holds photos (`image`)
+   * and, optionally, videos (`portfolioVideo`).
+   */
+  additionalImages?: Array<PortfolioCarouselImage | PortfolioCarouselVideo>
   category?: PortfolioCategory
   order?: number
 }
@@ -253,8 +264,16 @@ export async function getPortfolioItems(options?: { category?: string }): Promis
     query: `${filter} | order(order asc) {
       _id, name, slug, order,
       image ${imageFields},
-      additionalImages[] ${imageFields},
-      video{ asset->{ url, mimeType } },
+      additionalImages[]{
+        _type,
+        _key,
+        asset->{_id, url, metadata {dimensions, lqip}},
+        alt,
+        hotspot,
+        crop,
+        file{ asset->{ url, mimeType } },
+        poster ${imageFields}
+      },
       category->{ _id, name, slug, order }
     }`,
     params: options?.category ? { category: options.category } : {},

@@ -38,12 +38,16 @@ export type PortfolioGridItem = {
    */
   images?: string[]
   /**
-   * Optional short clip. When set, the card plays it as the second slide
-   * (after the first photo) and adds scroll hints. Cards without a video use
-   * PhotoPortfolioCard, unchanged.
+   * Photos and videos in the exact order set in Sanity, first slide first.
+   * Only set when the piece has at least one video; photo-only pieces use
+   * `images` and PhotoPortfolioCard.
    */
-  video?: { url: string; poster?: string; mimeType?: string }
+  slides?: CardSlide[]
 }
+
+export type CardSlide =
+  | { kind: 'image'; src: string }
+  | { kind: 'video'; url: string; poster?: string; mimeType?: string }
 
 type Props = {
   items: PortfolioGridItem[]
@@ -394,15 +398,18 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
 
 /** Picks the card for an item: photo-only pieces keep the original card. */
 function PortfolioCard({ item }: { item: PortfolioGridItem }) {
-  return item.video ? <VideoPortfolioCard item={item} /> : <PhotoPortfolioCard item={item} />
+  return item.slides?.some((sl) => sl.kind === 'video') ? (
+    <VideoPortfolioCard item={item} />
+  ) : (
+    <PhotoPortfolioCard item={item} />
+  )
 }
 
-type Slide = { kind: 'image'; src: string } | { kind: 'video' }
 
 /**
  * Card for a piece with a video. Same frame, hover overlay, arrows and dots
  * as PhotoPortfolioCard, plus:
- *   - slide 2 is the video: muted, looping, playsInline, poster image; its
+ *   - videos sit wherever they are in the Sanity list: muted, looping, playsInline, poster image; each
  *     source is only attached once the card is near the viewport, and it only
  *     plays while it is the active slide and the card is on screen
  *   - people who ask for reduced motion get native controls instead of autoplay
@@ -412,15 +419,18 @@ type Slide = { kind: 'image'; src: string } | { kind: 'video' }
  *   - swipe left/right on touch screens
  */
 function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
-  const video = item.video!
-  const photos = item.images && item.images.length > 0 ? item.images : [item.image]
-  const slides: Slide[] = [
-    { kind: 'image', src: photos[0] },
-    { kind: 'video' },
-    ...photos.slice(1).map((src) => ({ kind: 'image' as const, src })),
-  ]
+  const slides = item.slides ?? []
   const total = slides.length
-  const VIDEO_INDEX = 1
+  // Poster for a video: its own poster, else the nearest photo before it.
+  const posterFor = (i: number): string | undefined => {
+    const sl = slides[i]
+    if (sl?.kind === 'video' && sl.poster) return sl.poster
+    for (let j = i - 1; j >= 0; j--) {
+      const prev = slides[j]
+      if (prev.kind === 'image') return prev.src
+    }
+    return item.image
+  }
 
   const [index, setIndex] = useState(0)
   const [isVisible, setIsVisible] = useState(false)
@@ -429,7 +439,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   const [reducedMotion, setReducedMotion] = useState(false)
   const [viewerOpen, setViewerOpen] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map())
   const touchX = useRef<number | null>(null)
 
   useEffect(() => {
@@ -465,28 +475,30 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
     }
   }, [])
 
-  // Auto-advance like the photo cards, but hold on the video slide.
+  const onVideo = slides[index]?.kind === 'video'
+
+  // Auto-advance like the photo cards, but hold on any video slide.
   useEffect(() => {
-    if (!isVisible || index === VIDEO_INDEX || viewerOpen) return
+    if (!isVisible || onVideo || viewerOpen) return
     const tick = () => {
       if (Date.now() < pauseUntil) return
-      setIndex((i) => (i === VIDEO_INDEX ? i : (i + 1) % total))
+      setIndex((i) => (slides[i]?.kind === 'video' ? i : (i + 1) % total))
     }
     const id = window.setInterval(tick, 3000)
     return () => window.clearInterval(id)
-  }, [isVisible, index, total, pauseUntil, viewerOpen])
+  }, [isVisible, onVideo, total, pauseUntil, viewerOpen, slides])
 
-  // Play only while the video slide is active and the card is on screen.
+  // Only the active video plays, and only while the card is on screen.
   useEffect(() => {
-    const v = videoRef.current
-    if (!v) return
-    if (index === VIDEO_INDEX && isVisible && isNear && !reducedMotion && !viewerOpen) {
-      v.play().catch(() => {
-        /* autoplay refused: the poster stays */
-      })
-    } else {
-      v.pause()
-    }
+    videoRefs.current.forEach((v, i) => {
+      if (i === index && isVisible && isNear && !reducedMotion && !viewerOpen) {
+        v.play().catch(() => {
+          /* autoplay refused: the poster stays */
+        })
+      } else {
+        v.pause()
+      }
+    })
   }, [index, isVisible, isNear, reducedMotion, viewerOpen])
 
   const goTo = (next: number) => {
@@ -495,7 +507,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   }
 
   const nextSlide = slides[index + 1]
-  const showPeek = index === VIDEO_INDEX && nextSlide?.kind === 'image'
+  const showPeek = onVideo && nextSlide?.kind === 'image'
 
   return (
     <div ref={ref} className="group cursor-pointer">
@@ -530,7 +542,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
               />
             ) : (
               <div
-                key="video"
+                key={'video' + i + slide.url}
                 className={`absolute inset-0 overflow-hidden bg-soft-black transition-opacity duration-500 ${
                   i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
@@ -538,7 +550,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
                 {/* Blurred poster fills the square behind the clip, so a portrait
                     or landscape video shows whole (object-contain) without bars. */}
                 <img
-                  src={buildSanitySrc(video.poster ?? photos[0], 400)}
+                  src={buildSanitySrc(posterFor(i), 400)}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
@@ -546,9 +558,12 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
                   className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
                 />
                 <video
-                  ref={videoRef}
-                  src={isNear ? video.url : undefined}
-                  poster={buildSanitySrc(video.poster ?? photos[0], 800)}
+                  ref={(el) => {
+                    if (el) videoRefs.current.set(i, el)
+                    else videoRefs.current.delete(i)
+                  }}
+                  src={isNear ? slide.url : undefined}
+                  poster={buildSanitySrc(posterFor(i), 800)}
                   muted
                   loop
                   playsInline
@@ -649,10 +664,8 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
       {viewerOpen && (
         <PortfolioViewer
           name={item.name}
-          slides={slides.map((sl) =>
-            sl.kind === 'video'
-              ? { kind: 'video' as const, url: video.url, poster: video.poster ?? photos[0] }
-              : sl
+          slides={slides.map((sl, i) =>
+            sl.kind === 'video' ? { kind: 'video' as const, url: sl.url, poster: posterFor(i) } : sl
           )}
           startIndex={index}
           onClose={() => setViewerOpen(false)}

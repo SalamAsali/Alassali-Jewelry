@@ -107,8 +107,18 @@ export default async function PortfolioPage() {
             image: primary ?? '/images/icon-transparent.png',
             images:
               images.length > 0 ? images : ['/images/icon-transparent.png'],
-            ...(it.video?.url
-              ? { video: { url: it.video.url, mimeType: it.video.mimeType, poster: primary } }
+            // Pieces with a video keep photos and videos in their Sanity order.
+            ...((it.media ?? []).some((m) => m.kind === 'video') && primary
+              ? {
+                  slides: [
+                    { kind: 'image' as const, src: primary },
+                    ...(it.media ?? []).map((m) =>
+                      m.kind === 'video'
+                        ? { kind: 'video' as const, url: m.url, poster: m.poster, mimeType: m.mimeType }
+                        : { kind: 'image' as const, src: m.url }
+                    ),
+                  ],
+                }
               : {}),
           }
         })

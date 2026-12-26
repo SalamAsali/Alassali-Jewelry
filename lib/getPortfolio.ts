@@ -6,6 +6,7 @@ import {
   type PortfolioCategory as SanityPortfolioCategory,
   type PortfolioItem as SanityPortfolioItem,
   type SanityImage,
+  type PortfolioCarouselVideo,
 } from './sanity'
 
 export type PortfolioPageMeta = {
@@ -27,8 +28,13 @@ export type PortfolioItem = {
   category?: PortfolioCategory | null
   image?: { url?: string; alt?: string; width?: number; height?: number } | null
   additionalImages?: { url?: string; alt?: string; width?: number; height?: number }[] | null
-  video?: { url: string; mimeType?: string } | null
+  /** Photos and videos after the main photo, in slider order. */
+  media?: PortfolioMedia[] | null
 }
+
+export type PortfolioMedia =
+  | { kind: 'image'; url: string; alt?: string }
+  | { kind: 'video'; url: string; mimeType?: string; poster?: string }
 
 export type PortfolioData = {
   page: PortfolioPageMeta | null
@@ -58,10 +64,22 @@ function mapItem(item: SanityPortfolioItem): PortfolioItem {
     order: item.order,
     category: item.category ? mapCategory(item.category) : null,
     image: mapImage(item.image),
-    additionalImages: item.additionalImages?.map(mapImage).filter(Boolean) as PortfolioItem['additionalImages'] ?? null,
-    video: item.video?.asset?.url
-      ? { url: item.video.asset.url, mimeType: item.video.asset.mimeType }
-      : null,
+    additionalImages: (item.additionalImages ?? [])
+      .filter((a) => a?._type !== 'portfolioVideo')
+      .map((a) => mapImage(a as SanityImage))
+      .filter(Boolean) as PortfolioItem['additionalImages'],
+    media: (item.additionalImages ?? [])
+      .map((a): PortfolioMedia | null => {
+        if (a?._type === 'portfolioVideo') {
+          const v = a as PortfolioCarouselVideo
+          const url = v.file?.asset?.url
+          if (!url) return null
+          return { kind: 'video', url, mimeType: v.file?.asset?.mimeType, poster: mapImage(v.poster)?.url }
+        }
+        const img = mapImage(a as SanityImage)
+        return img?.url ? { kind: 'image', url: img.url, alt: img.alt } : null
+      })
+      .filter((m): m is PortfolioMedia => m !== null),
   }
 }
 
