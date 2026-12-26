@@ -115,7 +115,7 @@ const bespokeCategories = [
 // SEO trust pillars — the four reasons clients pick a custom jeweler in Toronto
 const whyAlAssali: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: MapPin, title: 'Made in Toronto', body: 'Designed, cast, set, and finished entirely in-house in our Toronto studio. Nothing gets outsourced.' },
-  { icon: ShieldCheck, title: 'Lifetime Guarantee', body: 'Free resizing for life and one free cleaning in the first year on every piece we craft.' },
+  { icon: ShieldCheck, title: 'Lifetime Guarantee', body: 'Free resizing for the first 30 days and one free cleaning in the first year on every piece we craft.' },
   { icon: Diamond, title: 'GIA-Graded Diamonds', body: 'Conflict-free natural and lab-grown diamonds, graded to GIA standards.' },
   { icon: Star, title: '5.0 on Google', body: '5-star rated by clients across the Greater Toronto Area.' },
 ]

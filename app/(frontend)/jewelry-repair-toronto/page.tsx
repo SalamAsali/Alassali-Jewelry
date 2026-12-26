@@ -22,7 +22,7 @@ import { STORE_REF, areaServedFor, buildBreadcrumbSchema, buildFaqSchema } from 
  * JS strings, which also keeps it clear of the JSX entity/whitespace bug.
  *
  * Deliberately absent until the studio confirms them: prices, turnaround
- * times, specific resizing terms, and any claim about servicing pieces made
+ * times, and any claim about servicing pieces made
  * elsewhere. The Service schema therefore carries no Offer or price.
  */
 
@@ -130,7 +130,7 @@ const steps: { icon: LucideIcon; label: string; desc: string }[] = [
 
 const AFTERCARE_HEADING = 'Made With Us?'
 const AFTERCARE =
-  'Pieces we craft come with a lifetime warranty against manufacturing defects and one free cleaning in the first year. After that, cleaning and repairs are paid services. Resizing terms depend on your piece, and we confirm them when you get in touch.'
+  'Pieces we craft come with a lifetime warranty against manufacturing defects, free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.'
 
 const faq: { q: string; a: string }[] = [
   {
@@ -147,7 +147,7 @@ const faq: { q: string; a: string }[] = [
   },
   {
     q: 'Is repair work covered for pieces you made?',
-    a: 'Pieces we craft come with a lifetime warranty against manufacturing defects and one free cleaning in the first year. After that, cleaning and repairs are paid services. Resizing terms depend on your piece, and we confirm them when you get in touch.',
+    a: 'Pieces we craft come with a lifetime warranty against manufacturing defects, free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.',
   },
   {
     q: 'Can you fix or refit my grillz?',
