@@ -319,7 +319,7 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name — identical to original */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pr-14 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-12 pointer-events-none">
           <h3
             className="text-lg font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -584,7 +584,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name, same as the photo card */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pr-14 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-12 pointer-events-none">
           <h3
             className="text-lg font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
