@@ -394,7 +394,7 @@ export default function HomePageClient({ liveReviews, liveRating, liveReviewCoun
               >
                 <Link
                   href={path}
-                  className="group flex items-center gap-4 lg:gap-6 text-left bg-white border-2 border-soft-black rounded-2xl px-5 py-5 lg:px-8 transition-all duration-500 hover:border-glacier-grey hover:shadow-xl hover:shadow-glacier-grey/10 hover:-translate-y-1 h-full"
+                  className="group flex items-center gap-4 lg:gap-6 text-left bg-white border-2 border-soft-black rounded-2xl px-5 py-4 lg:px-8 lg:min-h-[157px] transition-all duration-500 hover:border-glacier-grey hover:shadow-xl hover:shadow-glacier-grey/10 hover:-translate-y-1 h-full"
                 >
                   <div className="w-14 h-14 lg:w-20 lg:h-20 shrink-0 rounded-full bg-white border-2 border-soft-black group-hover:border-glacier-grey flex items-center justify-center group-hover:shadow-lg group-hover:shadow-glacier-grey/20 transition-all duration-500">
                     <Icon className="w-7 h-7 lg:w-10 lg:h-10 text-soft-black group-hover:scale-110 transition-transform duration-300" strokeWidth={1.5} aria-hidden="true" />
