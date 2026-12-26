@@ -10,7 +10,6 @@ import DiamondPattern from '@/components/DiamondPattern'
 import DotPattern from '@/components/DotPattern'
 import FloatingDiamonds from '@/components/FloatingDiamonds'
 import ClientLiveReviewsStrip from '@/components/reviews/ClientLiveReviewsStrip'
-import NaturalVsLabSection from '@/components/bespoke/NaturalVsLabSection'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 import { STORE_REF, areaServedFor, buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo/schema'
@@ -314,9 +313,6 @@ export default function DiamondSettingPage() {
             </ol>
           </div>
         </section>
-
-        {/* ===== NATURAL VS LAB-GROWN (shared with the product pages) ===== */}
-        <NaturalVsLabSection />
 
         {/* ===== TESTIMONIALS ===== */}
         <ClientLiveReviewsStrip city="toronto" heading="What Our Toronto Clients Say" />
