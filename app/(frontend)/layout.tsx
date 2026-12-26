@@ -1,6 +1,7 @@
 import { Header } from '@/Header/Component'
 import { Footer } from '@/Footer/Component'
 import './globals.css'
+import './pages.css'
 
 export default async function FrontendLayout({
   children,

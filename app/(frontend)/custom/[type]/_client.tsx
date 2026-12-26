@@ -29,6 +29,8 @@ import { buildServiceSchema, buildBreadcrumbSchema, buildFaqSchema, buildOakvill
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 import { bespokePath, type City } from '@/lib/locations'
 import { type LandingEntry } from '@/lib/bespoke/content'
+import type { CategoryPiece } from '@/lib/getCategoryPieces'
+import PieceStage, { type StagePiece } from '@/components/home/PieceStage'
 import { isCalendlyConfigured } from '@/lib/calendly'
 import CalendlyScheduler from '@/components/scheduling/CalendlyScheduler'
 
@@ -336,7 +338,7 @@ const servicePricing: Record<string, { minPrice: number; maxPrice?: number; serv
   'grillz': { minPrice: 500, maxPrice: 25000, serviceType: 'Custom Grillz Design' },
 }
 
-function LandingPage({ type, city, landing }: { type: string; city: City; landing: LandingEntry }) {
+function LandingPage({ type, city, landing, pieces }: { type: string; city: City; landing: LandingEntry; pieces: CategoryPiece[] }) {
   const config = typeConfig[type]
   if (!config) return null
 
@@ -365,7 +367,6 @@ function LandingPage({ type, city, landing }: { type: string; city: City; landin
     .join(' ')
   const portfolioHref = `/portfolio?category=${encodeURIComponent(portfolioCategory)}`
   const metals = config.metals
-  const icons = styleIcons[type] || {}
   const showStones = type !== 'grillz'
   const sizeInfo = sizeConfig[type] || sizeConfig['other']
 
@@ -394,342 +395,319 @@ function LandingPage({ type, city, landing }: { type: string; city: City; landin
   // their own branch node present so `provider` on the Service resolves.
   const branchStoreSchema = city === 'oakville' ? buildOakvilleStoreSchema() : null
 
+  // The opening shows real pieces of this kind from the studio's own portfolio.
+  const stagePieces: StagePiece[] = pieces.map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    frames: p.photos.map((photo) => ({ src: photo.src, width: photo.width, height: photo.height, alt: photo.alt })),
+  }))
+  const pieceWord = config.title.replace('Custom ', '')
+
+  const heroActions = (
+    <div className="hm-hero__actions">
+      <div className="hm-hero__buttons">
+        <NextLink href={`/custom-form?type=${type}`} className="btn btn--ink" data-hero-cta>
+          Design Your {pieceWord}
+        </NextLink>
+        <NextLink href={portfolioHref} className="btn btn--ink-line">
+          View Our Work
+        </NextLink>
+      </div>
+    </div>
+  )
+
+  // The choices, as specification rows: what it is on the left, the options on the right.
+  const choiceRows = (
+    <>
+      {styles.length > 0 && (
+        <div className="pg-spec">
+          <div className="pg-spec__head">
+            <h2 className="pg-h2">{config.seoNoun ? `${config.seoNoun} Styles` : 'Available Styles'}</h2>
+            <p className="pg-text">Select the style that speaks to you during your consultation</p>
+          </div>
+          <ul className="pg-names">
+            {styles
+              .filter((s) => s !== 'Not Sure')
+              .map((style) => (
+                <li key={style}>{style}</li>
+              ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="pg-spec">
+        <div className="pg-spec__head">
+          <h2 className="pg-h2">Premium Metals</h2>
+          <p className="pg-text">Crafted with the finest materials. Choose your metal during consultation.</p>
+        </div>
+        <div className="pg-spec__body">
+          <ul className="pg-names pg-names--tight">
+            {metals.map((metal) => (
+              <li key={metal}>
+                <span className="pg-swatch" style={{ background: metalSwatches[metal] || metalSwatches['Silver'] }} aria-hidden="true" />
+                {metal}
+              </li>
+            ))}
+          </ul>
+          {metals.some((m) => m.includes('Gold')) && (
+            <>
+              <h3 className="pg-h3">Gold Colour Options</h3>
+              <ul className="pg-names pg-names--tight">
+                {goldColorOptions.map(({ label, gradient }) => (
+                  <li key={label}>
+                    <span className="pg-swatch" style={{ background: gradient }} aria-hidden="true" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+              <p className="pg-text">All gold options available in yellow, white, and rose gold</p>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="pg-spec">
+        <div className="pg-spec__head">
+          <h2 className="pg-h2">{showStones ? 'Stone Options' : 'Diamond & Stone Options'}</h2>
+        </div>
+        <div className="pg-spec__body">
+          {showStones && (
+            <ul className="pg-names pg-names--tight">
+              {stoneOptions
+                .filter((stone) => stone.name !== 'None')
+                .map((stone) => (
+                  <li key={stone.name}>
+                    <span className={`pg-dot ${stone.color}`} aria-hidden="true" />
+                    {stone.name}
+                  </li>
+                ))}
+            </ul>
+          )}
+          <p className="pg-text">{landing.stoneNote}</p>
+          {/* Internal link to the diamond setting service page */}
+          <p className="pg-text">
+            Every stone is set by hand in our Toronto studio.{' '}
+            <NextLink href="/diamond-setting-toronto">See how we set diamonds and gemstones</NextLink>
+          </p>
+          {/* Cross-reference to a closely related bespoke page */}
+          {landing.crossLink && (
+            <p className="pg-text">
+              {landing.crossLink.map((part, i) =>
+                typeof part === 'string' ? (
+                  <span key={i}>{part}</span>
+                ) : (
+                  <NextLink key={i} href={part.path}>
+                    {part.anchor}
+                  </NextLink>
+                ),
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+    </>
+  )
+
+  const guideRows = (
+    <>
+      <div className="pg-spec">
+        <div className="pg-spec__head">
+          <h2 className="pg-h2">Investment Guide</h2>
+        </div>
+        <div className="pg-spec__body">
+          <ul className="pg-names pg-names--tight">
+            {budgetOptions.map(({ label, tier }) => (
+              <li key={label}>
+                <span className="pg-money" aria-hidden="true">
+                  {'$'.repeat(tier)}
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+          <p className="pg-text">{landing.budgetGuide}</p>
+        </div>
+      </div>
+
+      <div className="pg-spec">
+        <div className="pg-spec__head">
+          <h2 className="pg-h2">Timeline &amp; Process</h2>
+        </div>
+        <div className="pg-spec__body">
+          <ul className="pg-names pg-names--tight">
+            {timelineOptions.map(({ label, desc }) => (
+              <li key={label}>
+                <span>
+                  {label}
+                  <small>{desc}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="pg-text">{landing.processNote}</p>
+          {landing.differentiator && <p className="pg-text">{landing.differentiator}</p>}
+        </div>
+      </div>
+
+      <div className="pg-spec">
+        <div className="pg-spec__head">
+          <h3 className="pg-h2">{sizeInfo.label}</h3>
+        </div>
+        <div className="pg-spec__body">
+          <p className="pg-text">
+            Not sure of your {sizeInfo.label.toLowerCase().replace(' *', '').replace(' (optional)', '')}? We&apos;ll help determine the perfect fit during your free consultation.
+          </p>
+        </div>
+      </div>
+    </>
+  )
+
+  // Sections that only some kinds of piece have. When there are none, the
+  // choices and the guide share one band instead of two alike bands in a row.
+  const hasShapes = ['engagement-rings', 'rings', 'earrings', 'bracelets', 'pendants', 'wedding-bands'].includes(type)
+  const hasNaturalVsLab = ['engagement-rings', 'earrings', 'bracelets', 'wedding-bands'].includes(type)
+  const hasMiddle = hasShapes || hasNaturalVsLab || type === 'grillz' || type === 'pendants'
+
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden" data-testid="custom-landing">
-      <DotPattern />
-      <DiamondPattern className="text-white" />
-      <FloatingDiamonds />
-
-      <div className="relative z-10">
-        {/* ===== HERO ===== */}
-        <section className="min-h-[70vh] flex items-center justify-center text-center px-4 py-20">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="max-w-4xl">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6" style={{ fontFamily: 'var(--font-heading)' }}>
-              {landing.heroH1}
-            </h1>
-            <p className="text-xl md:text-2xl text-stone font-light mb-10 max-w-3xl mx-auto leading-relaxed">
-              {landing.heroSub}
-            </p>
-            {/* 📸 IMAGE SLOT 1: Hero product image */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <NextLink href={`/custom-form?type=${type}`} className="inline-flex items-center gap-2 bg-glacier-grey text-white px-10 py-4 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-glacier-grey-light transition-all duration-300 shadow-xl hover:shadow-2xl">
-                Design Your {config.title.replace('Custom ', '')} <ArrowRight className="w-5 h-5" />
-              </NextLink>
-              <NextLink href={portfolioHref} className="inline-flex items-center gap-2 bg-white/10 border-2 border-white text-white px-10 py-4 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-white hover:text-soft-black transition-all duration-300">
-                View Our Work
-              </NextLink>
+    <div className="pg" data-testid="custom-landing">
+      {/* ===== OPENING: real pieces of this kind from the studio's portfolio, each photo whole ===== */}
+      {stagePieces.length > 0 ? (
+        <section className="hm-hero hm-hero--page">
+          <div className="hm-hero__first">
+            <div className="hm-hero__words">
+              <h1 className="pg-h1">{landing.heroH1}</h1>
             </div>
-          </motion.div>
-        </section>
-
-        {/* ===== WHY CHOOSE AL-ASSALI ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-5xl mx-auto">
-            <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-3xl md:text-4xl font-bold text-white text-center mb-14" style={{ fontFamily: 'var(--font-heading)' }}>
-              Why Choose Al-Asali
-            </motion.h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {whyCards.map((card, i) => {
-                const CardIcon = card.icon
-                return (
-                  <motion.div key={card.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-6 text-center hover:border-glacier-grey/40 transition-all">
-                    <div className="w-14 h-14 rounded-full bg-glacier-grey/10 border border-glacier-grey/30 flex items-center justify-center mx-auto mb-4">
-                      <CardIcon className="w-7 h-7 text-glacier-grey" />
-                    </div>
-                    <h3 className="text-white font-bold mb-2">{card.title}</h3>
-                    <p className="text-stone text-sm leading-relaxed">{card.text}</p>
-                  </motion.div>
-                )
-              })}
-            </div>
+            <PieceStage pieces={stagePieces} whole>
+              {heroActions}
+            </PieceStage>
           </div>
+          <p className="hm-hero__sub">{landing.heroSub}</p>
         </section>
-
-        {/* ===== INTRO + CONTEXT ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <p className="text-lg text-stone leading-relaxed">{landing.intro}</p>
-            </motion.div>
-            {/* 📸 IMAGE SLOT 2: Lifestyle / workshop image */}
+      ) : (
+        <section className="hm-hero hm-hero--plain">
+          <div className="hm-hero__words">
+            <h1 className="pg-h1">{landing.heroH1}</h1>
           </div>
+          <p className="hm-hero__sub">{landing.heroSub}</p>
+          {heroActions}
         </section>
+      )}
 
-        {/* ===== AVAILABLE STYLES ===== */}
-        {styles.length > 0 && (
-          <section className="py-20 px-4 border-t border-glacier-grey/10">
-            <div className="max-w-5xl mx-auto">
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-                  {config.seoNoun ? `${config.seoNoun} Styles` : 'Available Styles'}
-                </h2>
-                <p className="text-stone">Select the style that speaks to you during your consultation</p>
-              </motion.div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {styles.filter(s => s !== 'Not Sure').map((style, i) => {
-                  const Icon = icons[style] || HelpCircle
-                  return (
-                    <motion.div key={style} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center justify-center p-6 rounded-xl bg-charcoal/50 border border-glacier-grey/20 hover:border-glacier-grey/50 transition-all">
-                      <Icon className="w-10 h-10 mb-3 text-glacier-grey/70" />
-                      <span className="text-white font-medium text-sm text-center">{style}</span>
-                    </motion.div>
-                  )
-                })}
-              </div>
-              {/* 📸 IMAGE SLOT 3: Style showcase grid — 4-6 photos of different styles */}
-            </div>
-          </section>
-        )}
+      {/* ===== WHY CHOOSE AL-ASALI, with the page's opening words ===== */}
+      <section className="pg-sec">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">
+            Why Choose <span className="pg-nw">Al-Asali</span>
+          </h2>
+          <p className="pg-text">{landing.intro}</p>
+          <ul className="pg-items pg-items--2">
+            {whyCards.map((card) => (
+              <li key={card.title}>
+                <h3 className="pg-h3">{card.title}</h3>
+                <p>{card.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* ===== METALS & GOLD COLOURS ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-5xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-                Premium Metals
-              </h2>
-              <p className="text-stone">Crafted with the finest materials. Choose your metal during consultation.</p>
-            </motion.div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
-              {metals.map((metal, i) => (
-                <motion.div key={metal} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center justify-center p-6 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                  <div className="w-12 h-12 rounded-full mb-3 border border-white/20" style={{ background: metalSwatches[metal] || metalSwatches['Silver'] }} />
-                  <span className="text-white font-medium text-sm text-center">{metal}</span>
-                </motion.div>
-              ))}
-            </div>
-            {/* Gold colour options */}
-            {metals.some(m => m.includes('Gold')) && (
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-                <h3 className="text-xl font-bold text-white text-center mb-6" style={{ fontFamily: 'var(--font-heading)' }}>Gold Colour Options</h3>
-                <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
-                  {goldColorOptions.map(({ label, gradient, shadow }) => (
-                    <div key={label} className="flex flex-col items-center p-4 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                      <div className="w-14 h-14 rounded-full mb-3 border-2 border-white/20" style={{ background: gradient, boxShadow: `0 4px 14px ${shadow}` }} />
-                      <span className="text-white font-medium text-sm">{label}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-stone text-sm text-center mt-6">All gold options available in yellow, white, and rose gold</p>
-              </motion.div>
-            )}
+      {/* ===== STYLES, METALS, STONES ===== */}
+      <section className="pg-sec pg-wall">
+        <div className="wrap">
+          {choiceRows}
+          {!hasMiddle && guideRows}
+        </div>
+      </section>
+
+      {/* ===== STONE SHAPES (types where shape matters) ===== */}
+      {hasShapes && <StoneShapeSection blurbs={landing.shapeBlurbs} />}
+
+      {/* ===== NATURAL VS LAB-GROWN (diamond-centric types) ===== */}
+      {hasNaturalVsLab && <NaturalVsLabSection />}
+
+      {/* ===== GRILLZ: teeth config + clarity ladder ===== */}
+      {type === 'grillz' && <GrillzConfigSection />}
+
+      {/* ===== PENDANTS: Arabic calligraphy + religious + logo showcase ===== */}
+      {type === 'pendants' && <PendantsHeritageSection city={city} />}
+
+      {/* ===== BUDGET GUIDE, TIMELINE & PROCESS, SIZING ===== */}
+      {hasMiddle && (
+        <section className="pg-sec pg-wall">
+          <div className="wrap">{guideRows}</div>
+        </section>
+      )}
+
+      {/* ===== TESTIMONIALS (live Google reviews) ===== */}
+      <ClientLiveReviewsStrip city={city} heading={`What Our ${cityName} Clients Say`} variant="light" />
+
+      {/* ===== HOW WE WORK TOGETHER ===== */}
+      <LocationSection city={city} type={type} />
+
+      {/* ===== FAQ (Schema eligible) ===== */}
+      <section className="pg-sec pg-wall">
+        <div className="wrap pg-stack pg-stack--wide">
+          <h2 className="pg-h2">{config.seoNoun ? `${config.seoNoun} FAQs` : 'Frequently Asked Questions'}</h2>
+          <div className="pg-faq pg-faq--2">
+            {landing.faq.map((item, i) => (
+              <details key={i} name="page-faq">
+                <summary>
+                  <h3>{item.q}</h3>
+                  <span className="pg-faq__plus" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div className="pg-faq__a">{item.a}</div>
+              </details>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== STONE OPTIONS (hidden for grillz — they have their own stone note) ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-                {showStones ? 'Stone Options' : 'Diamond & Stone Options'}
-              </h2>
-            </motion.div>
-            {showStones && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                {stoneOptions.filter(s => s.name !== 'None').map((stone, i) => {
-                  const StoneIcon = stone.icon
-                  return (
-                    <motion.div key={stone.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center justify-center p-6 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                      <StoneIcon className={`w-10 h-10 mb-3 ${stone.color}`} />
-                      <span className="text-white font-medium text-sm">{stone.name}</span>
-                    </motion.div>
-                  )
-                })}
-              </div>
-            )}
-            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-stone text-center leading-relaxed">
-              {landing.stoneNote}
-            </motion.p>
-            {/* Internal link to the diamond setting service page */}
-            <p className="text-stone text-center text-sm mt-6 text-balance">
-              Every stone is set by hand in our Toronto studio.{' '}
-              <NextLink href="/diamond-setting-toronto" className="text-glacier-grey font-medium hover:text-glacier-grey-light hover:underline">
-                See how we set diamonds and gemstones →
-              </NextLink>
-            </p>
-          </div>
-        </section>
-
-        {/* ===== STONE SHAPES (types where shape matters) ===== */}
-        {['engagement-rings', 'rings', 'earrings', 'bracelets', 'pendants', 'wedding-bands'].includes(type) && (
-          <StoneShapeSection blurbs={landing.shapeBlurbs} />
-        )}
-
-        {/* ===== CROSS-REFERENCE to a closely related bespoke page ===== */}
-        {landing.crossLink && (
-          <section className="px-4 pb-4">
-            <div className="max-w-4xl mx-auto">
-              <p className="text-stone text-center leading-relaxed">
-                {landing.crossLink.map((part, i) =>
-                  typeof part === 'string' ? (
-                    <span key={i}>{part}</span>
-                  ) : (
-                    <NextLink key={i} href={part.path} className="text-glacier-grey underline underline-offset-4 hover:text-white transition-colors">
-                      {part.anchor}
-                    </NextLink>
-                  )
-                )}
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* ===== NATURAL VS LAB-GROWN (diamond-centric types) ===== */}
-        {['engagement-rings', 'earrings', 'bracelets', 'wedding-bands'].includes(type) && (
-          <NaturalVsLabSection />
-        )}
-
-        {/* ===== GRILLZ: teeth config + clarity ladder ===== */}
-        {type === 'grillz' && <GrillzConfigSection />}
-
-        {/* ===== PENDANTS: Arabic calligraphy + religious + logo showcase ===== */}
-        {type === 'pendants' && <PendantsHeritageSection city={city} />}
-
-        {/* ===== BUDGET GUIDE ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-                Investment Guide
-              </h2>
-            </motion.div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-              {budgetOptions.map(({ label, tier }, i) => (
-                <motion.div key={label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center justify-center p-5 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                  <div className="flex gap-0.5 mb-2">
-                    {Array.from({ length: tier }).map((_, j) => (
-                      <DollarSign key={j} className="w-4 h-4 text-glacier-grey/60" />
-                    ))}
-                  </div>
-                  <span className="text-white font-medium text-xs text-center">{label}</span>
-                </motion.div>
-              ))}
-            </div>
-            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-stone text-center leading-relaxed">
-              {landing.budgetGuide}
-            </motion.p>
-          </div>
-        </section>
-
-        {/* ===== TIMELINE & PROCESS ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-                Timeline &amp; Process
-              </h2>
-            </motion.div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-              {timelineOptions.map(({ label, icon: TIcon, desc }, i) => (
-                <motion.div key={label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="flex flex-col items-center justify-center p-5 rounded-xl bg-charcoal/50 border border-glacier-grey/20">
-                  <TIcon className="w-7 h-7 mb-2 text-glacier-grey/60" />
-                  <span className="text-white font-medium text-xs text-center mb-1">{label}</span>
-                  <span className="text-stone text-[10px] text-center">{desc}</span>
-                </motion.div>
-              ))}
-            </div>
-            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-stone text-center leading-relaxed">
-              {landing.processNote}
-            </motion.p>
-            {landing.differentiator && (
-              <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-stone text-center leading-relaxed mt-6 max-w-3xl mx-auto">
-                {landing.differentiator}
-              </motion.p>
-            )}
-          </div>
-        </section>
-
-        {/* ===== SIZING INFO ===== */}
-        <section className="py-16 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-3xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-8 text-center">
-              <h3 className="text-xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>{sizeInfo.label}</h3>
-              <p className="text-stone text-sm leading-relaxed">
-                Not sure of your {sizeInfo.label.toLowerCase().replace(' *', '').replace(' (optional)', '')}? We&apos;ll help determine the perfect fit during your free consultation.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ===== TESTIMONIALS (live Google reviews) ===== */}
-        <ClientLiveReviewsStrip city={city} heading={`What Our ${cityName} Clients Say`} />
-
-        {/* ===== LOCATION with embedded Google Map ===== */}
-        <LocationSection city={city} type={type} />
-
-        {/* ===== FAQ (Schema eligible) ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-3xl mx-auto">
-            <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-3xl md:text-4xl font-bold text-white text-center mb-12" style={{ fontFamily: 'var(--font-heading)' }}>
-              {config.seoNoun ? `${config.seoNoun} FAQs` : 'Frequently Asked Questions'}
-            </motion.h2>
-            <div className="space-y-3">
-              {landing.faq.map((item, i) => (
-                <motion.details
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="group bg-charcoal/50 border border-glacier-grey/20 rounded-xl overflow-hidden hover:border-glacier-grey/40 transition-colors"
-                >
-                  <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none">
-                    <h3 className="text-white font-bold text-sm md:text-base">{item.q}</h3>
-                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-glacier-grey flex items-center justify-center text-white group-open:rotate-45 transition-transform">+</span>
-                  </summary>
-                  <div className="px-5 pb-5 text-stone text-sm leading-relaxed">{item.a}</div>
-                </motion.details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===== CTA + RELATED PAGES ===== */}
-        <section className="py-20 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
-                Ready to Create Your {config.title.replace('Custom ', '')}?
-              </h2>
-              <p className="text-stone mb-8 max-w-xl mx-auto">
+      {/* ===== CTA + RELATED PAGES + LOCAL TRUST ===== */}
+      <section className="pg-sec pg-dark">
+        <div className="wrap">
+          <div className="pg-close">
+            <div className="pg-stack">
+              <h2 className="pg-h2">Ready to Create Your {pieceWord}?</h2>
+              <p className="pg-text">
                 Start your custom journey and our master craftspeople will bring your vision to life within 24-48 hours of your inquiry.
               </p>
-              <NextLink href={`/custom-form?type=${type}`} className="inline-flex items-center gap-2 bg-glacier-grey text-white px-10 py-4 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-glacier-grey-light transition-all duration-300 shadow-xl hover:shadow-2xl mb-12">
-                Start Your Journey <ArrowRight className="w-5 h-5" />
+              <NextLink href={`/custom-form?type=${type}`} className="btn btn--chalk">
+                Start Your Journey
               </NextLink>
-              <div className="flex flex-wrap justify-center gap-6 pt-4 border-t border-glacier-grey/10">
-                <span className="text-stone text-sm">Also explore:</span>
-                {landing.relatedPages.map((page) => (
-                  <NextLink key={page.path} href={page.path} className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline transition-all">
-                    {page.name} →
-                  </NextLink>
-                ))}
-                {/* Repair page link sits outside landing.relatedPages so a CMS
-                    override of that list cannot drop it. */}
-                <NextLink href="/jewelry-repair-toronto" className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline transition-all">
-                  Jewelry Repair →
+            </div>
+            <div className="pg-close__more">
+              <span className="pg-over">Also explore:</span>
+              {landing.relatedPages.map((page) => (
+                <NextLink key={page.path} href={page.path} className="pg-a">
+                  {page.name}
                 </NextLink>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ===== LOCAL TRUST ===== */}
-        <section className="py-12 px-4 border-t border-glacier-grey/10">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <MapPin className="w-4 h-4 text-glacier-grey" />
-              <span className="text-stone text-sm">Proudly crafted in Toronto, serving the Greater Toronto Area</span>
-            </div>
-            <div className="flex items-center justify-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
               ))}
-              <span className="text-stone text-sm ml-2">5.0 on Google Reviews</span>
+              {/* Repair page link sits outside landing.relatedPages so a CMS
+                  override of that list cannot drop it. */}
+              <NextLink href="/jewelry-repair-toronto" className="pg-a">
+                Jewelry Repair
+              </NextLink>
             </div>
           </div>
-        </section>
-      </div>
+          <div className="pg-trust">
+            <span>
+              <MapPin width={16} height={16} aria-hidden="true" />
+              Proudly crafted in Toronto, serving the Greater Toronto Area
+            </span>
+            <span>
+              <span className="pg-stars" aria-hidden="true">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} width={16} height={16} fill="currentColor" strokeWidth={0} />
+                ))}
+              </span>
+              5.0 on Google Reviews
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* Schema JSON-LD: Service + BreadcrumbList + FAQPage */}
       <script
@@ -752,15 +730,18 @@ export default function CustomJewelryClient({
   type: urlType,
   city,
   landing,
+  pieces = [],
 }: {
   type: string
   city: City
   /** Resolved server-side: built-in copy with any CMS overrides applied. */
   landing: LandingEntry | null
+  /** Real pieces of this kind from the studio's portfolio, for the opening. */
+  pieces?: CategoryPiece[]
 }) {
   // Specific type → landing page (no form)
   if (urlType !== 'general' && urlType in typeConfig && landing) {
-    return <LandingPage type={urlType} city={city} landing={landing} />
+    return <LandingPage type={urlType} city={city} landing={landing} pieces={pieces} />
   }
 
   // /custom-form → form-only conversion utility. Hub SEO content was

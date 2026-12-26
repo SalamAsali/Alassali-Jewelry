@@ -1,5 +1,6 @@
 import { parseTypeSegment } from '@/lib/locations'
 import { getBespokeLanding } from '@/lib/bespoke/getBespoke'
+import { getCategoryPieces } from '@/lib/getCategoryPieces'
 import CustomJewelryClient from './_client'
 
 /**
@@ -17,7 +18,12 @@ export default async function CustomJewelryPage({
 }) {
   const { type: segment } = await params
   const { type, city } = parseTypeSegment(segment || 'general')
-  const { landing } = await getBespokeLanding(type, city)
+  // The words and the real pieces for the opening are both read here, so the
+  // first picture and every sentence are in the first HTML.
+  const [{ landing }, pieces] = await Promise.all([
+    getBespokeLanding(type, city),
+    type === 'general' ? Promise.resolve([]) : getCategoryPieces(type),
+  ])
 
-  return <CustomJewelryClient type={type} city={city} landing={landing} />
+  return <CustomJewelryClient type={type} city={city} landing={landing} pieces={pieces} />
 }

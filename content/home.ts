@@ -37,15 +37,17 @@ export const serviceCategories: ServiceCategory[] = [
 ]
 
 export const madeInToronto = {
-  // Six different pieces, each seen whole. The six alt texts are the live
-  // page's own, each on a piece it truly describes.
+  // Six different pieces, each seen whole: the photos the studio approved for
+  // this row on 26 Dec 2026, in the order given. Three alt texts are the live
+  // page's own, on pieces they truly describe; the other three name the piece.
   pictures: [
-    { src: '/images/home/mit-silver-cuban-chain-whole-1400.webp', alt: 'Silver Cuban chain crafted in Toronto', width: 1400, height: 2100, focus: '50% 50%' },
-    { src: '/images/home/mit-gold-anchor-chain-ring-1600.webp', alt: 'Custom chain design crafted in Toronto', width: 1600, height: 2000, focus: '50% 50%' },
-    { src: '/images/home/mit-oval-halo-pave-band-ring-1000.webp', alt: 'Custom diamond engagement ring', width: 1000, height: 1250, focus: '50% 50%' },
-    { src: '/images/portfolio/pendants-photo-medallions.jpg', alt: 'Custom photo pendants', width: 1469, height: 2048, focus: '50% 56%' },
-    { src: '/images/portfolio/chains-cuban-link-choker.jpg', alt: 'Silver Cuban chain - Toronto craftsmanship', width: 1536, height: 2048, focus: '50% 52%' },
-    { src: '/images/home/mit-gold-cuban-bracelet-1400.webp', alt: 'Custom gold chain - Toronto artistry', width: 1400, height: 1866, focus: '50% 50%' },
+    { src: '/images/home/mit-twist-pave-ring-1600x2000.webp', alt: 'Custom diamond engagement ring', width: 1600, height: 2000, focus: '50% 50%' },
+    { src: '/images/home/mit-lion-tiger-signet-1500x1875.webp', alt: 'Embossed Lion and Tiger Signet Ring with Embedded Band Design', width: 1500, height: 1875, focus: '50% 55%' },
+    { src: '/images/home/mit-heavy-cuban-chain-1600x2000.webp', alt: 'Silver Cuban chain crafted in Toronto', width: 1600, height: 2000, focus: '50% 50%' },
+    { src: '/images/home/mit-quran-verse-pendant-1600x2000.webp', alt: '18K Gold Quran Verse Pendant', width: 1600, height: 2000, focus: '50% 50%' },
+    { src: '/images/home/mit-gold-cuban-bracelet-1600x2000.webp', alt: 'Custom gold chain - Toronto artistry', width: 1600, height: 2000, focus: '50% 50%' },
+    // cropped to the piece on its mold: the garden behind it is not shown
+    { src: '/images/home/mit-round-stone-grillz-2356x1600.webp', alt: 'Top 3 Round Stone Pave Set Custom Grillz', width: 2356, height: 1600, focus: '64% 60%' },
   ],
 }
 
@@ -141,22 +143,41 @@ export type HeroPiece = {
   id: string
   name: string
   category: string
-  /** How large the picture is drawn, as a share of the stage width. */
+  /** How large the photo is drawn on its side of the block, as a multiple of the side's width. A sharper original can take more. */
   zoom: number
+  /** The wall behind this piece, top and bottom color, when its photos have a ground of their own. */
+  wall?: [string, string]
   frames: Frame[]
 }
 
-// Order: the order the studio set for these pieces in its own portfolio.
-// Every frame is a full size camera original (3024 x 4032): the oval ring's
-// from the studio's Drive folder, the other two from the portfolio in Sanity.
+// The opening piece and its four photos are the studio's choice (26 Dec 2026).
+// Its photos are 6000 x 4000 camera originals, kept here at 3840 wide, the
+// largest size the site's image service delivers. The other two pieces follow
+// in the order the studio set in its portfolio; theirs are 3024 x 4032 originals.
 // To swap in a better photo, change src, width, height and the focus point
-// (fx, fy). The layout takes any size and never draws a photo past its real size.
+// (fx, fy) and height (tall). The layout takes any size and never draws a
+// photo past its real size.
 export const heroPieces: HeroPiece[] = [
+  {
+    id: 'curb-link-band-ring',
+    name: 'Al-Asali Curb Link Band Ring',
+    category: 'Rings',
+    zoom: 2.6,
+    // the tone of the surface in these photos, so the page's wall continues it
+    wall: ['#C9B3A5', '#DDC9BE'],
+    frames: [
+      { src: '/images/home/hero-curb-link-band-ring-1-3840x2560.webp', width: 3840, height: 2560, view: 'half under a fold of cloth', fx: 0.482, fy: 0.525, tall: 0.15 },
+      { src: '/images/home/hero-curb-link-band-ring-2-3840x2560.webp', width: 3840, height: 2560, view: 'on a white surface', fx: 0.495, fy: 0.49, tall: 0.18 },
+      { src: '/images/home/hero-curb-link-band-ring-3-3840x2560.webp', width: 3840, height: 2560, view: 'beside a fold of cloth', fx: 0.468, fy: 0.5, tall: 0.14 },
+      { src: '/images/home/hero-curb-link-band-ring-4-3840x2560.webp', width: 3840, height: 2560, view: 'on marble', fx: 0.536, fy: 0.558, tall: 0.2 },
+    ],
+  },
   {
     id: 'oval-halo',
     name: 'Oval Diamond Hidden Halo Engagement Ring Two Tone',
     category: 'Engagement Rings',
-    zoom: 1.8,
+    // a phone photo: drawn smaller than the lead, so it stays crisp on a wide monitor
+    zoom: 1.6,
     frames: [
       { src: '/images/home/hero-oval-halo-1-front-3024.webp', width: 3024, height: 4032, view: 'front', fx: 0.52, fy: 0.49, tall: 0.2 },
       { src: '/images/home/hero-oval-halo-2-side-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.535, fy: 0.465, tall: 0.22 },
@@ -164,22 +185,10 @@ export const heroPieces: HeroPiece[] = [
     ],
   },
   {
-    id: 'j-signet',
-    name: 'Custom Two-Tone Rose and White Gold Iced-Out Pave "J" Signet Ring',
-    category: 'Rings',
-    zoom: 1.8,
-    frames: [
-      { src: '/images/home/hero-j-signet-1-top-3024.webp', width: 3024, height: 4032, view: 'top', fx: 0.46, fy: 0.42, tall: 0.19 },
-      { src: '/images/home/hero-j-signet-2-side-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.56, fy: 0.46, tall: 0.25 },
-      { src: '/images/home/hero-j-signet-3-other-side-3024.webp', width: 3024, height: 4032, view: 'other side', fx: 0.48, fy: 0.46, tall: 0.24 },
-      { src: '/images/home/hero-j-signet-4-inside-3024.webp', width: 3024, height: 4032, view: 'inside of the band', fx: 0.51, fy: 0.5, tall: 0.28 },
-    ],
-  },
-  {
     id: 'wazir-khan-band',
     name: 'The Wazir Khan Band: Hand Engraved Wood Grain Wedding Band',
     category: 'Wedding Bands',
-    zoom: 1.8,
+    zoom: 1.6,
     frames: [
       { src: '/images/home/hero-wazir-khan-band-1-3024.webp', width: 3024, height: 4032, view: 'inside and outside', fx: 0.51, fy: 0.4, tall: 0.33 },
       { src: '/images/home/hero-wazir-khan-band-2-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.49, fy: 0.42, tall: 0.29 },
@@ -188,20 +197,27 @@ export const heroPieces: HeroPiece[] = [
   },
 ]
 
-export type IndexPhoto = { src: string; width: number; height: number; alt: string; focus: string }
+export type IndexPhoto = { src: string; width: number; height: number; alt: string; focus: string; /** Show the photo whole instead of filling the frame: for a tall piece a wide frame would cut. */ whole?: boolean }
 
-/** One real piece per category, keyed by the category's page address. */
+/**
+ * One real piece per category, keyed by the category's page address: the
+ * photos the studio approved for these slots on 26 Dec 2026. Earrings keeps
+ * its earlier portfolio photo and repairs has none, until approved photos exist.
+ */
 export const indexPhotos: Record<string, IndexPhoto> = {
-  '/custom-engagement-rings-toronto': { src: '/images/home/index-engagement-round-solitaire-twist-pave-1400.webp', width: 1400, height: 1866, alt: 'Round Solitaire Engagement Ring with Twist Pave Band', focus: '52% 46%' },
-  '/custom-wedding-bands-toronto': { src: '/images/home/index-wedding-wazir-khan-band-1600.webp', width: 1600, height: 1200, alt: 'The Wazir Khan Band: Hand Engraved Wood Grain Wedding Band', focus: '50% 56%' },
-  '/custom-rings-toronto': { src: '/images/home/index-rings-crown-of-thorns-1800.webp', width: 1800, height: 1200, alt: 'Sterling Silver Crown of Thorns Band', focus: '50% 52%' },
-  '/custom-pendants-toronto': { src: '/images/home/index-pendants-quran-verse-1400.webp', width: 1400, height: 1866, alt: '18K Gold Quran Verse Pendant', focus: '50% 48%' },
-  '/custom-chains-toronto': { src: '/images/home/index-chains-heavy-cuban-1800.webp', width: 1800, height: 1200, alt: 'Sterling Silver Heavy Cuban Link Chain', focus: '55% 50%' },
+  '/custom-engagement-rings-toronto': { src: '/images/home/index-engagement-triple-round-stone-1800x2400.webp', width: 1800, height: 2400, alt: 'Triple Round Stone Engagement Ring with Pave Band', focus: '46% 40%' },
+  // the studio's own crop of this photo
+  '/custom-wedding-bands-toronto': { src: '/images/home/index-wedding-wazir-khan-band-2580x1935.webp', width: 2580, height: 1935, alt: 'The Wazir Khan Band: Hand Engraved Wood Grain Wedding Band', focus: '50% 56%' },
+  '/custom-rings-toronto': { src: '/images/home/index-rings-butterfly-wrap-2400x1600.webp', width: 2400, height: 1600, alt: 'Gold Butterfly Wrap Ring', focus: '50% 50%' },
+  '/custom-pendants-toronto': { src: '/images/home/index-pendants-m-initial-1864x1881.webp', width: 1864, height: 1881, alt: 'Custom "M" Initial Pendant', focus: '52% 48%', whole: true },
+  '/custom-chains-toronto': { src: '/images/home/index-chains-curb-link-1800x2400.webp', width: 1800, height: 2400, alt: 'Silver curb link chain on a display bust', focus: '50% 45%' },
   '/custom-earrings-toronto': { src: '/images/home/index-earrings-cross-1400.webp', width: 1400, height: 1978, alt: 'Custom Cross Silver Medieval Inspired Earrings', focus: '62% 60%' },
-  '/custom-bracelets-toronto': { src: '/images/home/index-bracelets-cuban-clasp-close-1600.webp', width: 1600, height: 1280, alt: 'Custom Al-Asali Gold Cuban Link Bracelet with Pave Diamond Clasp, close view of the clasp', focus: '50% 50%' },
-  '/custom-grillz-toronto': { src: '/images/home/index-grillz-fang-top-1800.webp', width: 1800, height: 1200, alt: 'Custom Gold 3-Tooth Fang Top Grillz', focus: '50% 56%' },
-  '/diamond-setting-toronto': { src: '/images/home/index-setting-eternity-band-1170.webp', width: 1170, height: 2080, alt: 'Round Stone Eternity Band', focus: '50% 42%' },
-  // Repairs and cleaning: no real photo on file yet, so no picture.
+  '/custom-bracelets-toronto': { src: '/images/home/index-bracelets-gold-cuban-2000x1500.webp', width: 2000, height: 1500, alt: 'Custom Al-Asali Gold Cuban Link Bracelet with Pave Diamond Clasp', focus: '50% 50%' },
+  '/custom-grillz-toronto': { src: '/images/home/index-grillz-faceted-bottom-2400x1600.webp', width: 2400, height: 1600, alt: 'Custom Yellow Gold Faceted Bottom Grillz', focus: '45% 42%' },
+  // Front of the ring only. The studio asked for the sides to be cropped out,
+  // as they may show a client's name. Never replace this with the uncropped photo.
+  '/diamond-setting-toronto': { src: '/images/home/index-setting-j-signet-front-460x760.webp', width: 460, height: 760, alt: 'Custom Two-Tone Rose and White Gold Iced-Out Pave "J" Signet Ring, front', focus: '50% 44%' },
+  // Repairs and cleaning: no approved photo on file yet, so no picture.
 }
 
 export const makerPhoto: IndexPhoto = {
@@ -209,5 +225,5 @@ export const makerPhoto: IndexPhoto = {
   width: 1600,
   height: 1984,
   alt: 'Full Pave Diamond Dome Pinky Ring Duo, held in white gloves',
-  focus: '58% 42%',
+  focus: '50% 50%',
 }

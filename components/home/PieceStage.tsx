@@ -2,15 +2,46 @@
 
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lightbox, { type LightboxHandle } from '@/components/ui/Lightbox'
-import type { HeroPiece } from '@/content/home'
+import { loaderFor } from '@/lib/picLoader'
+
+export type StageFrame = {
+  src: string
+  /** Real pixel size of the photo. The page never draws it larger than this. */
+  width: number
+  height: number
+  /** What this view shows, for the alt text. */
+  view?: string
+  /** The whole alt text, when the photo already has one. */
+  alt?: string
+  /** Where the piece sits in the photo and how tall it is there (see content/home.ts). Only for the zoomed stage. */
+  fx?: number
+  fy?: number
+  tall?: number
+}
+
+export type StagePiece = {
+  id: string
+  name: string
+  category: string
+  /** How large the photo is drawn, as a share of the stage width. Only for the zoomed stage. */
+  zoom?: number
+  frames: StageFrame[]
+}
 
 type Props = {
-  pieces: HeroPiece[]
+  pieces: StagePiece[]
+  /**
+   * Show each photo whole, like a picture hung on the wall, instead of zoomed
+   * in on the piece. For photos whose focus point has not been measured.
+   */
+  whole?: boolean
   /** The hero's buttons, placed between the picture and the base bar. */
   children?: ReactNode
 }
+
+const altOf = (piece: StagePiece, frame: StageFrame) => frame.alt ?? (frame.view ? `${piece.name}, ${frame.view}` : piece.name)
 
 /**
  * The opening: one real piece, held up in the glove. The visitor turns it
@@ -20,7 +51,7 @@ type Props = {
  * The first view is in the server HTML, so the page is complete before any
  * script runs.
  */
-export default function PieceStage({ pieces, children }: Props) {
+export default function PieceStage({ pieces, whole = false, children }: Props) {
   const [pieceIndex, setPieceIndex] = useState(0)
   const [view, setView] = useState(0)
   const lightbox = useRef<LightboxHandle>(null)
@@ -42,7 +73,7 @@ export default function PieceStage({ pieces, children }: Props) {
         src: frame.src,
         width: frame.width,
         height: frame.height,
-        alt: `${piece.name}, ${frame.view}`,
+        alt: altOf(piece, frame),
         caption: piece.name,
       })),
     [piece],
@@ -50,11 +81,11 @@ export default function PieceStage({ pieces, children }: Props) {
 
   return (
     <>
-      <div className="hm-stage" style={{ '--zoom': piece.zoom } as CSSProperties}>
+      <div className={whole ? 'hm-stage hm-stage--whole' : 'hm-stage'} style={{ '--zoom': piece.zoom } as CSSProperties}>
         <button
           type="button"
           className="hm-stage__hit"
-          aria-label={`${piece.name}. View ${view + 1} of ${count}. Opens full screen.`}
+          aria-label={count > 1 ? `${piece.name}. View ${view + 1} of ${count}. Opens full screen.` : `${piece.name}. Opens full screen.`}
           onPointerDown={(e) => {
             drag.current = { x: e.clientX, moved: false, id: e.pointerId }
           }}
@@ -97,12 +128,13 @@ export default function PieceStage({ pieces, children }: Props) {
               <Image
                 key={frame.src}
                 src={frame.src}
-                alt={i === view ? `${piece.name}, ${frame.view}` : ''}
+                alt={i === view ? altOf(piece, frame) : ''}
                 width={frame.width}
                 height={frame.height}
-                // drawn at the stage width times the zoom: 0.5 x 1.8 on wide screens, 1 x 1.8 x 1.2 on phones
-                sizes="(min-width: 1024px) 90vw, 216vw"
+                // zoomed: drawn at the stage width times the zoom (0.5 x 1.8 on wide screens, 1 x 1.8 x 1.2 on phones)
+                sizes={whole ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 90vw, 216vw'}
                 quality={85}
+                loader={loaderFor(frame.src)}
                 priority={first}
                 loading={first ? undefined : 'lazy'}
                 draggable={false}
@@ -111,66 +143,52 @@ export default function PieceStage({ pieces, children }: Props) {
               />
             )
           })}
-          {/* Shows that the picture opens. Part of the same tap area, not a second button. */}
-          <span className="hm-stage__cue" aria-hidden="true">
-            <Maximize2 width={16} height={16} />
-          </span>
         </button>
-
-        {/* Turning belongs to the photo, so it sits on the photo. */}
-        <div className="hm-stage__turn" role="group" aria-label="Turn the piece">
-          <button type="button" className="hm-stage__arrow" aria-label="Previous view" onClick={() => turn(-1)}>
-            <ChevronLeft width={20} height={20} aria-hidden="true" />
-          </button>
-          <span className="hm-stage__count" aria-live="polite">
-            View {view + 1} of {count}
-          </span>
-          <button type="button" className="hm-stage__arrow" aria-label="Next view" onClick={() => turn(1)}>
-            <ChevronRight width={20} height={20} aria-hidden="true" />
-          </button>
-        </div>
       </div>
 
       {children}
 
-      {/* Choosing another piece belongs to the base bar, beside the piece's name. */}
-      <div className="hm-base">
-        <p className="hm-base__label">
-          <span className="hm-base__name">{piece.name}</span>
-          <span className="hm-base__cat">{piece.category}</span>
+      {/* Under the photo: the piece's name, a quiet way to turn it, and the other pieces. Nothing sits on the photo. */}
+      <div className={pieces.length > 3 ? 'sp-base sp-base--many' : 'sp-base'}>
+        {count > 1 ? (
+          <div className="sp-base__turn" role="group" aria-label="Turn the piece">
+            <button type="button" className="sp-base__arrow" aria-label="Previous view" onClick={() => turn(-1)}>
+              <ChevronLeft width={20} height={20} aria-hidden="true" />
+            </button>
+            <button type="button" className="sp-base__arrow" aria-label="Next view" onClick={() => turn(1)}>
+              <ChevronRight width={20} height={20} aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+
+        <p className="sp-base__label">
+          <span className="sp-base__name">{piece.name}</span>
+          <span className="sp-base__meta" aria-live="polite">
+            {piece.category}
+            {count > 1 ? ` · View ${view + 1} of ${count}` : ''}
+          </span>
         </p>
 
-        <div className="hm-base__pieces" role="group" aria-label="Choose a piece">
-          <span className="hm-base__count">
-            Piece {pieceIndex + 1} of {pieces.length}
-          </span>
-          {pieces.map((p, i) => {
-            const frame = p.frames[0]
-            return (
-              <button
-                key={p.id}
-                type="button"
-                className="hm-base__thumb"
-                aria-label={`Show ${p.name}`}
-                aria-pressed={i === pieceIndex}
-                onClick={() => pick(i)}
-              >
-                <Image
-                  src={frame.src}
-                  alt=""
-                  width={frame.width}
-                  height={frame.height}
-                  sizes="160px"
-                  loading="lazy"
-                  draggable={false}
-                  style={{ '--fx': frame.fx, '--fy': frame.fy, '--ar': frame.height / frame.width } as CSSProperties}
-                />
-              </button>
-            )
-          })}
-        </div>
-
-        <p className="hm-base__hint">Drag to turn. Tap to open.</p>
+        {pieces.length > 1 ? (
+          <div className="sp-base__pieces" role="group" aria-label="Choose a piece">
+            {pieces.map((p, i) => {
+              const frame = p.frames[0]
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={whole ? 'sp-base__thumb sp-base__thumb--whole' : 'sp-base__thumb'}
+                  aria-label={`Show ${p.name}`}
+                  aria-pressed={i === pieceIndex}
+                  onClick={() => pick(i)}
+                  style={{ '--z': p.zoom ?? 1.6, '--fx': frame.fx ?? 0.5, '--fy': frame.fy ?? 0.5, '--ar': frame.height / frame.width } as CSSProperties}
+                >
+                  <Image src={frame.src} alt="" width={frame.width} height={frame.height} sizes="200px" loading="lazy" draggable={false} loader={loaderFor(frame.src)} />
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
       </div>
 
       <Lightbox ref={lightbox} items={items} onIndexChange={setView} />

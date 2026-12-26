@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { bespokeCategories, serviceCategories, indexPhotos } from '@/content/home'
@@ -26,8 +26,8 @@ const rows: Row[] = [
  * What do you make? Ten names beside one large real piece. Pointing at a name,
  * or reaching it with the keyboard, changes the piece and its few lines. Each
  * row is one link to that page, as on the live site, and every word is in the
- * server HTML. On phones the same ten rows stand one under the other, each
- * with its piece and all of its words in view.
+ * server HTML. On phones the ten names stand one under the other and the
+ * chosen one opens to a large picture, its lines and its link.
  */
 export default function ServiceIndex() {
   const [active, setActive] = useState(0)
@@ -44,6 +44,14 @@ export default function ServiceIndex() {
             data-active={i === active}
             onMouseEnter={() => setActive(i)}
             onFocus={() => setActive(i)}
+            onClick={(e) => {
+              // On a touch screen there is no pointing first: the first tap on a
+              // name opens its picture and lines, and the next tap goes to the page.
+              if (i !== active && window.matchMedia('(hover: none)').matches) {
+                e.preventDefault()
+                setActive(i)
+              }
+            }}
           >
             <div className="hm-idx__head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -54,7 +62,11 @@ export default function ServiceIndex() {
             <div className="hm-idx__panel">
               {photo ? (
                 <>
-                  <div className="hm-idx__pic">
+                  {/* a small photo is shown at its real size, and a tall piece is shown whole: neither is enlarged or cut to fill the frame */}
+                  <div
+                    className={photo.width < 1000 ? 'hm-idx__pic hm-idx__pic--small' : photo.whole ? 'hm-idx__pic hm-idx__pic--whole' : 'hm-idx__pic'}
+                    style={{ '--src': photo.width } as CSSProperties}
+                  >
                     <Image
                       src={photo.src}
                       alt={photo.alt}

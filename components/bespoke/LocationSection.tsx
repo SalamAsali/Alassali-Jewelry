@@ -1,7 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { Video, Truck, Calendar } from 'lucide-react'
 import type { City } from '@/lib/locations'
 
 const COPY: Record<City, { intro: string; delivery: string; apptHeading: string; appt: string }> = {
@@ -64,73 +62,30 @@ export default function LocationSection({ city = 'toronto', type }: { city?: Cit
   const base = COPY[city] ?? COPY.toronto
   const intro = (type && INTRO_BY_TYPE[type]?.[city]) || base.intro
   const copy = { ...base, intro }
-  return (
-    <section className="py-20 px-4 border-t border-glacier-grey/10">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-            How We Work Together
-          </h2>
-          <p className="text-stone max-w-2xl mx-auto">
-            {copy.intro}
-          </p>
-        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8"
-          >
-            <Video className="w-6 h-6 text-glacier-grey mb-4" />
-            <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">Virtual Consultation</div>
-            <h3 className="text-white text-lg font-semibold mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Zoom, phone, or message
-            </h3>
-            <p className="text-stone text-sm leading-relaxed">
+  return (
+    <section className="pg-sec pg-dark">
+      <div className="wrap pg-split">
+        <h2 className="pg-h2">How We Work Together</h2>
+        <p className="pg-text pg-split__wide">{copy.intro}</p>
+        <div className="pg-items pg-items--3 pg-split__wide">
+          <div>
+            <div className="pg-over">Virtual Consultation</div>
+            <h3 className="pg-h3">Zoom, phone, or message</h3>
+            <p>
               Share references, review CAD renderings, and approve stones without leaving home. Most of our clients complete their project entirely virtually.
             </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8"
-          >
-            <Truck className="w-6 h-6 text-glacier-grey mb-4" />
-            <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">Secure Insured Delivery</div>
-            <h3 className="text-white text-lg font-semibold mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Complimentary across the GTA
-            </h3>
-            <p className="text-stone text-sm leading-relaxed">
-              {copy.delivery}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="bg-charcoal/50 border border-glacier-grey/20 rounded-2xl p-8"
-          >
-            <Calendar className="w-6 h-6 text-glacier-grey mb-4" />
-            <div className="text-xs uppercase tracking-wide text-glacier-grey mb-2">In-Person by Request</div>
-            <h3 className="text-white text-lg font-semibold mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              {copy.apptHeading}
-            </h3>
-            <p className="text-stone text-sm leading-relaxed">
-              {copy.appt}
-            </p>
-          </motion.div>
+          </div>
+          <div>
+            <div className="pg-over">Secure Insured Delivery</div>
+            <h3 className="pg-h3">Complimentary across the GTA</h3>
+            <p>{copy.delivery}</p>
+          </div>
+          <div>
+            <div className="pg-over">In-Person by Request</div>
+            <h3 className="pg-h3">{copy.apptHeading}</h3>
+            <p>{copy.appt}</p>
+          </div>
         </div>
       </div>
     </section>

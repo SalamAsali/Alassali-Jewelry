@@ -34,7 +34,7 @@ export default function Footer(props?: FooterProps) {
   const logoSrc = logoIsPadded ? logo.replace(/\?w=300$/, '?w=640') : logo
   return (
     <footer className="ft">
-      <div className="wrap ft__top">
+      <div className="wrap ft__grid">
         {/* Brand */}
         <div className="ft__brand">
           <Link href="/" className="ft__logo" data-padded={logoIsPadded}>
@@ -75,46 +75,46 @@ export default function Footer(props?: FooterProps) {
           </ul>
         </div>
 
-        {/* Hours */}
-        <div className="ft__col ft__col--hours">
-          <h3 className="ft__title">Hours</h3>
-          <ul className="ft__hours">
-            <li><span>Mon - Fri</span><span>11:00 AM - 7:00 PM</span></li>
-            <li><span>Saturday</span><span>11:00 AM - 5:00 PM</span></li>
-            <li><span>Sunday</span><span>Closed</span></li>
-          </ul>
+        {/* Hours and Connect */}
+        <div className="ft__stack ft__stack--contact">
+          <div className="ft__col">
+            <h3 className="ft__title">Hours</h3>
+            <ul className="ft__hours">
+              <li><span>Mon - Fri</span><span>11:00 AM - 7:00 PM</span></li>
+              <li><span>Saturday</span><span>11:00 AM - 5:00 PM</span></li>
+              <li><span>Sunday</span><span>Closed</span></li>
+            </ul>
+          </div>
+          <div className="ft__col">
+            <h3 className="ft__title">Connect</h3>
+            <ul className="ft__contact">
+              <li>
+                <Phone width={16} height={16} aria-hidden="true" />
+                <a href="tel:+1-647-562-4340">(647) 562-4340</a>
+              </li>
+              <li>
+                <Mail width={16} height={16} aria-hidden="true" />
+                <a href="mailto:contact@alasalicustomjewelry.ca">contact@alasalicustomjewelry.ca</a>
+              </li>
+              <li>
+                <MapPin width={16} height={16} aria-hidden="true" />
+                <span>624 Vaughan Rd York, Toronto, ON M6E 2X3</span>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
 
-      <div className="wrap ft__mid">
-        {/* Newsletter */}
-        <div className="ft__col">
-          <h3 className="ft__title">Sign Up For Shop Updates</h3>
-          <form className="ft__form" onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); }}>
-            <input type="email" placeholder="Your email address" aria-label="Your email address" className="ft__input" required />
-            <button type="submit" className="btn btn--chalk">
-              SUBSCRIBE
-            </button>
-          </form>
-        </div>
-
-        {/* Connect */}
-        <div className="ft__col">
-          <h3 className="ft__title">Connect</h3>
-          <ul className="ft__contact">
-            <li>
-              <Phone width={16} height={16} aria-hidden="true" />
-              <a href="tel:+1-647-562-4340">(647) 562-4340</a>
-            </li>
-            <li>
-              <Mail width={16} height={16} aria-hidden="true" />
-              <a href="mailto:contact@alasalicustomjewelry.ca">contact@alasalicustomjewelry.ca</a>
-            </li>
-            <li>
-              <MapPin width={16} height={16} aria-hidden="true" />
-              <span>624 Vaughan Rd York, Toronto, ON M6E 2X3</span>
-            </li>
-          </ul>
+        {/* Newsletter and social */}
+        <div className="ft__stack">
+          <div className="ft__col">
+            <h3 className="ft__title">Sign Up For Shop Updates</h3>
+            <form className="ft__form" onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); }}>
+              <input type="email" placeholder="Your email address" aria-label="Your email address" className="ft__input" required />
+              <button type="submit" className="btn btn--chalk">
+                SUBSCRIBE
+              </button>
+            </form>
+          </div>
           <div className="ft__social">
             <a href={SITE_CONFIG.social.instagram} target="_blank" rel="nofollow noopener noreferrer" aria-label="Instagram">
               <Instagram width={20} height={20} />

@@ -36,6 +36,21 @@ function keepLastWordsTogether(text: string) {
   )
 }
 
+/**
+ * A long review shows its opening sentences and opens on tap. The cut is only
+ * ever made at the end of a sentence, never inside a word or a sentence, and
+ * the rest stays in the page, word for word.
+ */
+function splitAtSentence(text: string, limit = 230): [string, string] {
+  if (text.length <= limit + 70) return [text, '']
+  const ends = [...text.matchAll(/[.!?…]+["'”’)\]]*(?=\s)/g)].map((m) => (m.index ?? 0) + m[0].length)
+  // the last sentence end before the limit, or failing that the first one after it
+  const before = ends.filter((e) => e >= 80 && e <= limit)
+  const cut = before.length ? before[before.length - 1] : ends.find((e) => e > limit)
+  if (!cut || text.length - cut < 40) return [text, '']
+  return [text.slice(0, cut), text.slice(cut).trimStart()]
+}
+
 const FALLBACK_REVIEWS: GoogleReview[] = [
   {
     authorName: 'gray',
@@ -81,6 +96,8 @@ export default function ReviewsScroller({
   // Long reviews show their first lines; a tap opens the rest. The full text is
   // always in the page, word for word.
   const [openReviews, setOpenReviews] = useState<Record<number, boolean>>({})
+  // Phones show the first two reviews; one tap shows them all.
+  const [showAll, setShowAll] = useState(false)
 
   // FALLBACK_REVIEWS are named Toronto customers. Never show them on another
   // location's page — an empty strip is correct there, a borrowed one is not.
@@ -119,19 +136,22 @@ export default function ReviewsScroller({
           </p>
         </header>
 
-        <div className="rv__wall" data-count={Math.min(displayReviews.length, 6)}>
+        <div className="rv__wall" data-count={Math.min(displayReviews.length, 6)} data-all={showAll}>
           {displayReviews.map((r, i) => {
-            const long = r.text.length > 300
+            const [head, rest] = splitAtSentence(r.text)
             const open = Boolean(openReviews[i])
             return (
-              <blockquote key={`${r.authorName}-${i}`} className="rv__card">
+              <blockquote key={`${r.authorName}-${i}`} className={i > 1 ? 'rv__card rv__card--more' : 'rv__card'}>
                 <span className="rv__stars" role="img" aria-label={`${r.rating} out of 5 stars`}>
                   {[...Array(r.rating)].map((_, s) => (
                     <Star key={s} width={16} height={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
                   ))}
                 </span>
-                <p className={`rv__text${long && !open ? ' rv__text--clamp' : ''}`}>{keepLastWordsTogether(r.text)}</p>
-                {long && (
+                <p className="rv__text">
+                  {rest ? head : keepLastWordsTogether(head)}
+                  {rest ? <span hidden={!open}> {rest}</span> : null}
+                </p>
+                {rest ? (
                   <button
                     type="button"
                     className="rv__more"
@@ -140,7 +160,7 @@ export default function ReviewsScroller({
                   >
                     {open ? 'Show less' : 'Read more'}
                   </button>
-                )}
+                ) : null}
                 <footer className="rv__by">
                   <span className="rv__name">{r.authorName}</span>
                   <img
@@ -157,6 +177,12 @@ export default function ReviewsScroller({
             )
           })}
         </div>
+
+        {displayReviews.length > 2 && !showAll ? (
+          <button type="button" className="btn btn--ink-line rv__showall" onClick={() => setShowAll(true)}>
+            Show all {displayReviews.length} reviews
+          </button>
+        ) : null}
 
         <p className="rv__all">
           <a href={profileUrl} target="_blank" rel="noopener noreferrer">

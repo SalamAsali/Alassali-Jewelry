@@ -1,18 +1,16 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { Square, ChevronUp, ChevronDown, LayoutGrid, Flame, Circle, Diamond, Sparkles, Gem } from 'lucide-react'
 
 const teethConfigs = [
-  { name: 'Single Tooth', icon: Square, desc: 'One tooth, usually a canine or front tooth. The most accessible entry point, starting at $500 in plain 10K gold or $1,400 with VS diamond pavé.', keywords: 'single tooth grillz Toronto' },
-  { name: 'Top 6', icon: ChevronUp, desc: 'Six top teeth (canine to canine). Our most popular set. Plain 10K from $2,000, diamond-set VS from $4,500, VVS from $6,500.', keywords: 'top 6 grillz Toronto' },
-  { name: 'Bottom 6', icon: ChevronDown, desc: 'Six bottom teeth. Subtle from the front but striking when you smile. Plain 10K from $2,000, diamond-set VS from $4,500.', keywords: 'bottom 6 grillz Toronto' },
-  { name: 'Top 8 / Bottom 8', icon: LayoutGrid, desc: 'Extended 8-tooth coverage for a wider smile line. Plain 10K from $2,800, diamond-set VS from $6,000.', keywords: 'top 8 grillz Toronto' },
-  { name: 'Full Set', icon: LayoutGrid, desc: 'Top + bottom = 12 teeth. The statement piece. Plain 10K from $4,500, diamond-set VS from $9,500, full VVS from $14,000+.', keywords: 'full set grillz Toronto' },
-  { name: 'Fangs', icon: Flame, desc: 'Canine teeth only (pair). Bold, iconic, and budget-friendly. Plain 10K from $800, diamond-set from $1,400.', keywords: 'fangs grillz Toronto' },
-  { name: 'Open-Face', icon: Circle, desc: 'Outline-only grillz with no metal covering the tooth surface, so the enamel shows through the centre. Plain 10K starts at $1,400 per 4 teeth.', keywords: 'open face grillz Toronto' },
-  { name: 'Honeycomb / Bar', icon: Gem, desc: 'Geometric lattice designs set with diamonds. From $1,800 for bar top 6, from $5,500 diamond-set.', keywords: 'honeycomb grillz Toronto' },
-  { name: 'Diamond Dust', icon: Sparkles, desc: 'A textured finish with micro-set diamonds across the surface, for subtle sparkle rather than full pavé. Add $300-$600 to any configuration.', keywords: 'diamond dust grillz Toronto' },
+  { name: 'Single Tooth', desc: 'One tooth, usually a canine or front tooth. The most accessible entry point, starting at $500 in plain 10K gold or $1,400 with VS diamond pavé.', keywords: 'single tooth grillz Toronto' },
+  { name: 'Top 6', desc: 'Six top teeth (canine to canine). Our most popular set. Plain 10K from $2,000, diamond-set VS from $4,500, VVS from $6,500.', keywords: 'top 6 grillz Toronto' },
+  { name: 'Bottom 6', desc: 'Six bottom teeth. Subtle from the front but striking when you smile. Plain 10K from $2,000, diamond-set VS from $4,500.', keywords: 'bottom 6 grillz Toronto' },
+  { name: 'Top 8 / Bottom 8', desc: 'Extended 8-tooth coverage for a wider smile line. Plain 10K from $2,800, diamond-set VS from $6,000.', keywords: 'top 8 grillz Toronto' },
+  { name: 'Full Set', desc: 'Top + bottom = 12 teeth. The statement piece. Plain 10K from $4,500, diamond-set VS from $9,500, full VVS from $14,000+.', keywords: 'full set grillz Toronto' },
+  { name: 'Fangs', desc: 'Canine teeth only (pair). Bold, iconic, and budget-friendly. Plain 10K from $800, diamond-set from $1,400.', keywords: 'fangs grillz Toronto' },
+  { name: 'Open-Face', desc: 'Outline-only grillz with no metal covering the tooth surface, so the enamel shows through the centre. Plain 10K starts at $1,400 per 4 teeth.', keywords: 'open face grillz Toronto' },
+  { name: 'Honeycomb / Bar', desc: 'Geometric lattice designs set with diamonds. From $1,800 for bar top 6, from $5,500 diamond-set.', keywords: 'honeycomb grillz Toronto' },
+  { name: 'Diamond Dust', desc: 'A textured finish with micro-set diamonds across the surface, for subtle sparkle rather than full pavé. Add $300-$600 to any configuration.', keywords: 'diamond dust grillz Toronto' },
 ]
 
 const clarityLadder = [
@@ -28,96 +26,50 @@ export default function GrillzConfigSection() {
   return (
     <>
       {/* TEETH CONFIGURATIONS */}
-      <section className="py-20 px-4 border-t border-glacier-grey/10">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Teeth Configurations
-            </h2>
-            <p className="text-stone max-w-2xl mx-auto">
-              Every configuration we make, with real starting prices. Mix configurations (e.g. top 6 + bottom fangs) on request.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {teethConfigs.map((c, i) => {
-              const Icon = c.icon
-              return (
-                <motion.article
-                  key={c.name}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.04 }}
-                  className="bg-charcoal/50 border border-glacier-grey/20 rounded-xl p-5 hover:border-glacier-grey/50 transition-all"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-glacier-grey/15 border border-glacier-grey/30 flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-glacier-grey" />
-                    </div>
-                    <h3 className="text-white font-bold text-sm">{c.name}</h3>
-                  </div>
-                  <p className="text-stone text-xs leading-relaxed">{c.desc}</p>
-                </motion.article>
-              )
-            })}
+      <section className="pg-sec">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">Teeth Configurations</h2>
+          <p className="pg-text pg-split__wide">
+            Every configuration we make, with real starting prices. Mix configurations (e.g. top 6 + bottom fangs) on request.
+          </p>
+          <div className="pg-items pg-split__wide">
+            {teethConfigs.map((c) => (
+              <article key={c.name}>
+                <h3 className="pg-h3">{c.name}</h3>
+                <p>{c.desc}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* DIAMOND CLARITY LADDER */}
-      <section className="py-20 px-4 border-t border-glacier-grey/10">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-3" style={{ fontFamily: 'var(--font-heading)' }}>
-              Diamond Clarity Ladder
-            </h2>
-            <p className="text-stone max-w-2xl mx-auto">
-              How diamond clarity affects your grillz price and look. We never use cubic zirconia or substitute materials. Every stone is real.
-            </p>
-          </motion.div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left border-collapse">
-              <thead>
-                <tr className="border-b border-glacier-grey/30">
-                  <th className="p-3 text-glacier-grey text-xs uppercase tracking-wider font-semibold">Clarity Tier</th>
-                  <th className="p-3 text-glacier-grey text-xs uppercase tracking-wider font-semibold">Price Range</th>
-                  <th className="p-3 text-glacier-grey text-xs uppercase tracking-wider font-semibold">What You Get</th>
-                  <th className="p-3 text-glacier-grey text-xs uppercase tracking-wider font-semibold">Modifier</th>
+      <section className="pg-sec pg-rule">
+        <div className="wrap pg-split">
+          <h2 className="pg-h2">Diamond Clarity Ladder</h2>
+          <p className="pg-text pg-split__wide">
+            How diamond clarity affects your grillz price and look. We never use cubic zirconia or substitute materials. Every stone is real.
+          </p>
+          <table className="pg-table pg-split__wide">
+            <thead>
+              <tr>
+                <th>Clarity Tier</th>
+                <th>Price Range</th>
+                <th>What You Get</th>
+                <th>Modifier</th>
+              </tr>
+            </thead>
+            <tbody>
+              {clarityLadder.map((c) => (
+                <tr key={c.name}>
+                  <td>{c.name}</td>
+                  <td data-label="Price Range">{c.range}</td>
+                  <td data-label="What You Get">{c.note}</td>
+                  <td data-label="Modifier">{c.modifier}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {clarityLadder.map((c, i) => (
-                  <motion.tr
-                    key={c.name}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.04 }}
-                    className="border-b border-glacier-grey/10 hover:bg-charcoal/30 transition-colors"
-                  >
-                    <td className="p-3 text-white text-sm font-medium flex items-center gap-2">
-                      <Diamond className="w-4 h-4 text-glacier-grey" /> {c.name}
-                    </td>
-                    <td className="p-3 text-stone text-sm">{c.range}</td>
-                    <td className="p-3 text-stone text-xs leading-relaxed">{c.note}</td>
-                    <td className="p-3 text-glacier-grey text-sm font-semibold whitespace-nowrap">{c.modifier}</td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </>

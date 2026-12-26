@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { Calendar, Mail, Phone, Star } from 'lucide-react'
-import PieceStage from '@/components/home/PieceStage'
+import SpaceStage from '@/components/home/SpaceStage'
 import ServiceIndex from '@/components/home/ServiceIndex'
 import TapGallery, { type TapItem } from '@/components/home/TapGallery'
 import ReviewsScroller from '@/components/reviews/ReviewsScroller'
@@ -110,27 +110,27 @@ export default async function Home() {
 
   return (
     <div className="hm">
-      {/* ===== OPENING: one real piece, held up ===== */}
-      <section className="hm-hero" data-testid="homepage-hero" aria-labelledby="hm-h1">
-        <div className="hm-hero__words">
+      {/* ===== OPENING: one real piece standing in a dark space, turning in true perspective ===== */}
+      <section className="sp" data-testid="homepage-hero" aria-labelledby="hm-h1">
+        <div className="sp__words">
           <h1 id="hm-h1" className="hm-h1">
             <span className="hm-h1__big">{hero.big}</span>{' '}
             <span className="hm-h1__sub">{hero.sub}</span>
           </h1>
-          <p className="hm-hero__line">{hero.line}</p>
+          <p className="sp__line">{hero.line}</p>
         </div>
 
-        <PieceStage pieces={heroPieces}>
-          <div className="hm-hero__actions">
-            <div className="hm-hero__buttons">
-              <Link href={hero.primary.href} className="btn btn--ink" data-hero-cta data-testid="hero-cta-primary">
+        <SpaceStage pieces={heroPieces}>
+          <div className="sp__actions">
+            <div className="sp__buttons">
+              <Link href={hero.primary.href} className="btn btn--chalk" data-hero-cta data-testid="hero-cta-primary">
                 {hero.primary.label}
               </Link>
-              <Link href={hero.secondary.href} className="btn btn--ink-line">
+              <Link href={hero.secondary.href} className="btn btn--chalk-line">
                 {hero.secondary.label}
               </Link>
             </div>
-            <a href="#reviews" className="hm-hero__proof">
+            <a href="#reviews" className="sp__proof">
               <span className="hm-stars" aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <Star key={i} width={14} height={14} fill="currentColor" strokeWidth={0} />
@@ -141,7 +141,7 @@ export default async function Home() {
               </span>
             </a>
           </div>
-        </PieceStage>
+        </SpaceStage>
       </section>
 
       {/* ===== WHAT WE MAKE: ten names, one real piece ===== */}
@@ -175,16 +175,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ===== OUR PROCESS: a timeline, steps standing on and hanging from one line ===== */}
+      {/* ===== OUR PROCESS: a timeline, all six steps hanging from one line, in order ===== */}
       <section className="hm-proc hm-sec" data-testid="process-section">
         <div className="hm-wrap">
           <header className="hm-proc__head">
             <h2 className="hm-h2">{processIntro.heading}</h2>
             <p className="hm-text">{processIntro.line}</p>
           </header>
-          <ol className="hm-proc__line" style={{ '--cols': cms.steps.length + 1 } as CSSProperties}>
+          <ol className="hm-proc__line" style={{ '--steps': cms.steps.length } as CSSProperties}>
             {cms.steps.map((step, i) => (
-              <li key={`${step.label}-${i}`} style={{ '--col': i + 1, '--row': i % 2 === 0 ? 1 : 3 } as CSSProperties}>
+              <li key={`${step.label}-${i}`}>
                 {step.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={step.icon} alt={step.label} width={32} height={32} className="hm-proc__icon" loading="lazy" />

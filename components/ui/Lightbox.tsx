@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { loaderFor } from '@/lib/picLoader'
 
 export type LightboxItem = {
   src: string
@@ -98,6 +99,7 @@ const Lightbox = forwardRef<LightboxHandle, Props>(function Lightbox({ items, on
               width={item.width}
               height={item.height}
               sizes="100vw"
+              loader={loaderFor(item.src)}
               className="lb__img"
             />
           </div>
