@@ -52,7 +52,7 @@ type Props = {
 
 type ViewerSlide = { kind: 'image'; src: string } | { kind: 'video'; url: string; poster?: string }
 
-/** Small round button, bottom right of a card, that opens the full screen viewer. */
+/** "+ View" pill, bottom right of a card, that opens the full screen viewer. */
 function ExpandButton({ name, onOpen }: { name: string; onOpen: () => void }) {
   return (
     <button
@@ -64,11 +64,12 @@ function ExpandButton({ name, onOpen }: { name: string; onOpen: () => void }) {
       }}
       aria-label={`Open ${name} full screen`}
       aria-haspopup="dialog"
-      className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-soft-black/70 hover:bg-soft-black text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/60"
+      className="absolute bottom-2 right-2 z-20 h-10 pl-3 pr-4 rounded-full bg-white text-soft-black shadow-lg ring-1 ring-black/10 hover:bg-glacier-grey-light flex items-center gap-1.5 whitespace-nowrap text-sm font-bold uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-soft-black focus:ring-offset-2 focus:ring-offset-white"
     >
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       </svg>
+      <span aria-hidden="true">View</span>
     </button>
   )
 }
@@ -319,7 +320,7 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name — identical to original */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-12 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-14 pointer-events-none">
           <h3
             className="text-lg max-[419px]:text-base font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -570,7 +571,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
                 goTo(index + 1)
               }}
               aria-label="Show next image"
-              className="absolute inset-y-0 right-0 w-[14%] z-[5] overflow-hidden border-l-2 border-white/80 shadow-[-8px_0_16px_rgba(0,0,0,0.35)]"
+              className="absolute top-0 bottom-14 right-0 w-[14%] z-[5] overflow-hidden border-l-2 border-white/80 shadow-[-8px_0_16px_rgba(0,0,0,0.35)]"
             >
               <img
                 src={buildSanitySrc(nextSlide.src, 400)}
@@ -584,7 +585,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name, same as the photo card, but above the peek strip */}
-        <div className="absolute inset-0 z-[6] bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-12 pointer-events-none">
+        <div className="absolute inset-0 z-[6] bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-14 pointer-events-none">
           <h3
             className="text-lg max-[419px]:text-base font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
