@@ -8,11 +8,33 @@ import type { GoogleReview } from '@/lib/reviews/googlePlaces'
 import type { City } from '@/lib/locations'
 
 /**
- * Joins the last two words of a review with a non-breaking space so a phone
- * never shows the final word alone on its own line. The wording is unchanged.
+ * Keeps the end of a review together so a phone never shows its final word
+ * alone on a line: the last word, the word before it and any punctuation-only
+ * token between them (such as "- Talib") sit in one no-wrap span. The wording
+ * is unchanged.
  */
-function keepLastWordsTogether(text: string): string {
-  return text.replace(/\s+(\S+)\s*$/, '\u00a0$1')
+function keepLastWordsTogether(text: string) {
+  const parts = text.split(/(\s+)/)
+  // parts alternate word, space, word...; find where the tail starts
+  let words = 0
+  let i = parts.length - 1
+  while (i >= 0) {
+    const t = parts[i]
+    if (t && !/^\s+$/.test(t)) {
+      if (/[\p{L}\p{N}]/u.test(t)) words++
+      if (words === 2) break
+    }
+    i--
+  }
+  if (i <= 0) return text
+  const head = parts.slice(0, i).join('')
+  const tail = parts.slice(i).join('').replace(/\s+/g, ' ').trim()
+  return (
+    <>
+      {head}
+      <span className="whitespace-nowrap">{tail}</span>
+    </>
+  )
 }
 
 const FALLBACK_REVIEWS: GoogleReview[] = [
