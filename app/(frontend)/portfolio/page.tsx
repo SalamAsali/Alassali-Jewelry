@@ -107,6 +107,9 @@ export default async function PortfolioPage() {
             image: primary ?? '/images/icon-transparent.png',
             images:
               images.length > 0 ? images : ['/images/icon-transparent.png'],
+            ...(it.video?.url
+              ? { video: { url: it.video.url, mimeType: it.video.mimeType, poster: primary } }
+              : {}),
           }
         })
       : FALLBACK_ITEMS

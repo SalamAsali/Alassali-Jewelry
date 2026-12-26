@@ -27,6 +27,7 @@ export type PortfolioItem = {
   category?: PortfolioCategory | null
   image?: { url?: string; alt?: string; width?: number; height?: number } | null
   additionalImages?: { url?: string; alt?: string; width?: number; height?: number }[] | null
+  video?: { url: string; mimeType?: string } | null
 }
 
 export type PortfolioData = {
@@ -58,6 +59,9 @@ function mapItem(item: SanityPortfolioItem): PortfolioItem {
     category: item.category ? mapCategory(item.category) : null,
     image: mapImage(item.image),
     additionalImages: item.additionalImages?.map(mapImage).filter(Boolean) as PortfolioItem['additionalImages'] ?? null,
+    video: item.video?.asset?.url
+      ? { url: item.video.asset.url, mimeType: item.video.asset.mimeType }
+      : null,
   }
 }
 

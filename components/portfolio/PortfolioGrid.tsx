@@ -36,6 +36,12 @@ export type PortfolioGridItem = {
    * left/right arrows + auto-rotate every 3s while the card is visible.
    */
   images?: string[]
+  /**
+   * Optional short clip. When set, the card plays it as the second slide
+   * (after the first photo) and adds scroll hints. Cards without a video use
+   * PhotoPortfolioCard, unchanged.
+   */
+  video?: { url: string; poster?: string; mimeType?: string }
 }
 
 type Props = {
@@ -52,7 +58,7 @@ type Props = {
  *     the viewport (paused otherwise, and paused for 6s after a manual nav)
  *   - thin progress dots at the bottom of the image to show position
  */
-function PortfolioCard({ item }: { item: PortfolioGridItem }) {
+function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   const images =
     item.images && item.images.length > 0 ? item.images : [item.image]
   const total = images.length
@@ -173,6 +179,247 @@ function PortfolioCard({ item }: { item: PortfolioGridItem }) {
             </div>
           </>
         )}
+      </div>
+    </div>
+  )
+}
+
+/** Picks the card for an item: photo-only pieces keep the original card. */
+function PortfolioCard({ item }: { item: PortfolioGridItem }) {
+  return item.video ? <VideoPortfolioCard item={item} /> : <PhotoPortfolioCard item={item} />
+}
+
+type Slide = { kind: 'image'; src: string } | { kind: 'video' }
+
+/**
+ * Card for a piece with a video. Same frame, hover overlay, arrows and dots
+ * as PhotoPortfolioCard, plus:
+ *   - slide 2 is the video: muted, looping, playsInline, poster image; its
+ *     source is only attached once the card is near the viewport, and it only
+ *     plays while it is the active slide and the card is on screen
+ *   - people who ask for reduced motion get native controls instead of autoplay
+ *   - the card holds on the video slide instead of rotating past it
+ *   - scroll hints: a slide counter ("2 of 5") and, on the video slide, the
+ *     next photo peeking in from the right edge
+ *   - swipe left/right on touch screens
+ */
+function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
+  const video = item.video!
+  const photos = item.images && item.images.length > 0 ? item.images : [item.image]
+  const slides: Slide[] = [
+    { kind: 'image', src: photos[0] },
+    { kind: 'video' },
+    ...photos.slice(1).map((src) => ({ kind: 'image' as const, src })),
+  ]
+  const total = slides.length
+  const VIDEO_INDEX = 1
+
+  const [index, setIndex] = useState(0)
+  const [isVisible, setIsVisible] = useState(false)
+  const [isNear, setIsNear] = useState(false)
+  const [pauseUntil, setPauseUntil] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const ref = useRef<HTMLDivElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const touchX = useRef<number | null>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  // Visible: 25% on screen (drives rotation and playback). Near: within
+  // ~400px of the viewport (drives when the video file starts loading).
+  useEffect(() => {
+    if (!ref.current) return
+    const el = ref.current
+    const visible = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) setIsVisible(entry.isIntersecting)
+      },
+      { threshold: 0.25 }
+    )
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setIsNear(true)
+      },
+      { rootMargin: '400px 0px' }
+    )
+    visible.observe(el)
+    near.observe(el)
+    return () => {
+      visible.disconnect()
+      near.disconnect()
+    }
+  }, [])
+
+  // Auto-advance like the photo cards, but hold on the video slide.
+  useEffect(() => {
+    if (!isVisible || index === VIDEO_INDEX) return
+    const tick = () => {
+      if (Date.now() < pauseUntil) return
+      setIndex((i) => (i === VIDEO_INDEX ? i : (i + 1) % total))
+    }
+    const id = window.setInterval(tick, 3000)
+    return () => window.clearInterval(id)
+  }, [isVisible, index, total, pauseUntil])
+
+  // Play only while the video slide is active and the card is on screen.
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (index === VIDEO_INDEX && isVisible && isNear && !reducedMotion) {
+      v.play().catch(() => {
+        /* autoplay refused: the poster stays */
+      })
+    } else {
+      v.pause()
+    }
+  }, [index, isVisible, isNear, reducedMotion])
+
+  const goTo = (next: number) => {
+    setIndex(((next % total) + total) % total)
+    setPauseUntil(Date.now() + 6000)
+  }
+
+  const nextSlide = slides[index + 1]
+  const showPeek = index === VIDEO_INDEX && nextSlide?.kind === 'image'
+
+  return (
+    <div ref={ref} className="group cursor-pointer">
+      <div
+        className="relative overflow-hidden rounded-lg border-4 border-soft-black shadow-lg"
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0]?.clientX ?? null
+        }}
+        onTouchEnd={(e) => {
+          const start = touchX.current
+          touchX.current = null
+          const end = e.changedTouches[0]?.clientX
+          if (start == null || end == null) return
+          const dx = end - start
+          if (Math.abs(dx) > 40) goTo(index + (dx < 0 ? 1 : -1))
+        }}
+      >
+        <div className="aspect-square overflow-hidden bg-white relative">
+          {slides.map((slide, i) =>
+            slide.kind === 'image' ? (
+              <img
+                key={slide.src + i}
+                src={buildSanitySrc(slide.src, 800)}
+                srcSet={buildSrcSet(slide.src)}
+                sizes={CARD_SIZES}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
+                  i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              />
+            ) : (
+              <video
+                key="video"
+                ref={videoRef}
+                src={isNear ? video.url : undefined}
+                poster={buildSanitySrc(video.poster ?? photos[0], 800)}
+                muted
+                loop
+                playsInline
+                preload={isNear ? 'metadata' : 'none'}
+                controls={reducedMotion && i === index}
+                aria-label={`${item.name} video`}
+                className={`absolute inset-0 w-full h-full object-cover bg-soft-black transition-opacity duration-500 ${
+                  i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              />
+            )
+          )}
+
+          {/* Next photo peeking in from the right edge while the video plays */}
+          {showPeek && nextSlide?.kind === 'image' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                goTo(index + 1)
+              }}
+              aria-label="Show next image"
+              className="absolute inset-y-0 right-0 w-[14%] z-[5] overflow-hidden border-l-2 border-white/80 shadow-[-8px_0_16px_rgba(0,0,0,0.35)]"
+            >
+              <img
+                src={buildSanitySrc(nextSlide.src, 400)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-[700%] max-w-none object-cover object-left"
+              />
+            </button>
+          )}
+        </div>
+
+        {/* Hover overlay with name, same as the photo card */}
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pointer-events-none">
+          <h3
+            className="text-lg font-semibold text-white leading-tight"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            {item.name}
+          </h3>
+        </div>
+
+        {/* Slide counter */}
+        <div
+          className="absolute top-3 right-3 z-10 rounded-full bg-soft-black/70 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white pointer-events-none"
+          aria-live="polite"
+        >
+          {index + 1} of {total}
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            goTo(index - 1)
+          }}
+          aria-label="Previous slide"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-soft-black/70 hover:bg-soft-black text-white flex items-center justify-center text-lg leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-white/60"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            goTo(index + 1)
+          }}
+          aria-label="Next slide"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-soft-black/70 hover:bg-soft-black text-white flex items-center justify-center text-lg leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-white/60"
+        >
+          ›
+        </button>
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+          {slides.map((slide, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                goTo(i)
+              }}
+              aria-label={`Show ${slide.kind === 'video' ? 'video' : 'image'}, ${i + 1} of ${total}`}
+              className={`h-1.5 rounded-full transition-all ${
+                i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )
