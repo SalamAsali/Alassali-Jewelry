@@ -42,7 +42,7 @@
     --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 5rem);
     --section-y: clamp(2.5rem, 1.2rem + 4.5vh, 6rem); /* height based, so sections fit short laptops */
 
-    --h2: clamp(1.875rem, 1.3rem + 1.9vw, 3.25rem);
+    --h2: clamp(1.75rem, 1.3rem + 1.9vw, 3.25rem);
     --h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
     --text: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
     --btn-h: 3.25rem;

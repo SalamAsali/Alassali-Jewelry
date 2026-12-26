@@ -79,6 +79,9 @@ export default function ReviewsScroller({
   variant = 'dark',
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  // Long reviews show their first lines; a tap opens the rest. The full text is
+  // always in the page, word for word.
+  const [openReviews, setOpenReviews] = useState<Record<number, boolean>>({})
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
 
@@ -150,7 +153,7 @@ export default function ReviewsScroller({
     <section id="reviews" className={sectionClass}>
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Words are in the page from the first frame: nothing fades in. */}
-        <div className="text-center mb-8 px-4">
+        <div className="text-center mb-6 px-4">
           <div className="flex items-center justify-center gap-2 mb-3">
             <div className="flex gap-0.5">
               {[...Array(5)].map((_, i) => (
@@ -229,7 +232,24 @@ export default function ReviewsScroller({
                     <Star key={s} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                   ))}
                 </div>
-                <p className={`${bodyText} text-sm leading-relaxed flex-1 mb-3`}>{keepLastWordsTogether(r.text)}</p>
+                <p
+                  className={`${bodyText} text-sm leading-relaxed mb-3 ${
+                    r.text.length > 300 && !openReviews[i] ? 'line-clamp-6' : ''
+                  }`}
+                >
+                  {keepLastWordsTogether(r.text)}
+                </p>
+                {r.text.length > 300 && (
+                  <button
+                    type="button"
+                    aria-expanded={Boolean(openReviews[i])}
+                    onClick={() => setOpenReviews((o) => ({ ...o, [i]: !o[i] }))}
+                    className={`self-start -mt-1 mb-3 min-h-[2.75rem] text-sm font-semibold underline underline-offset-4 hover:no-underline ${nameText}`}
+                  >
+                    {openReviews[i] ? 'Show less' : 'Read more'}
+                  </button>
+                )}
+                <div className="flex-1" />
                 {r.relativeTime && (
                   <div className={`${relText} text-xs`}>{r.relativeTime}</div>
                 )}
@@ -238,7 +258,7 @@ export default function ReviewsScroller({
           </div>
         </div>
 
-        <div className="text-center mt-8">
+        <div className="text-center mt-6">
           <a
             href={profileUrl}
             target="_blank"

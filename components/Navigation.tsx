@@ -331,7 +331,7 @@ export default function Navigation(props?: NavigationProps) {
               <Link
                 href="/custom-form"
                 onClick={() => setIsMenuOpen(false)}
-                className="btn btn--chalk mt-4 mx-4"
+                className="btn btn--chalk mt-4 mx-4 w-[calc(100%-2rem)]"
               >
                 Start Your Journey
               </Link>
