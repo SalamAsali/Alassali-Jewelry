@@ -53,25 +53,9 @@ const floatingDiamonds = [
   { top: '60%', left: '48%', size: 18, opacity: 'opacity-[0.25]', anim: 'float-slow 10s ease-in-out infinite 2s' },
 ]
 
+// Retired with the 26 Dec 2026 rebuild: nothing drifts over the form any more.
 function FloatingDiamonds() {
-  return (
-    <>
-      {floatingDiamonds.map((d, i) => (
-        <div
-          key={i}
-          className={`absolute pointer-events-none z-[5] ${d.opacity}`}
-          style={{
-            top: d.top,
-            left: 'left' in d ? d.left : undefined,
-            right: 'right' in d ? d.right : undefined,
-            animation: d.anim,
-          }}
-        >
-          <Image src="/images/icon-white.png" alt="" width={d.size} height={d.size} />
-        </div>
-      ))}
-    </>
-  )
+  return null
 }
 
 export const dynamic = 'force-dynamic'

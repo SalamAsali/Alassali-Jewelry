@@ -41,7 +41,7 @@ function keepLastWordsTogether(text: string) {
  * ever made at the end of a sentence, never inside a word or a sentence, and
  * the rest stays in the page, word for word.
  */
-function splitAtSentence(text: string, limit = 230): [string, string] {
+function splitAtSentence(text: string, limit = 200): [string, string] {
   if (text.length <= limit + 70) return [text, '']
   const ends = [...text.matchAll(/[.!?…]+["'”’)\]]*(?=\s)/g)].map((m) => (m.index ?? 0) + m[0].length)
   // the last sentence end before the limit, or failing that the first one after it

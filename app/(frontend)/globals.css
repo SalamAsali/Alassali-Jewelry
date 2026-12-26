@@ -388,6 +388,11 @@
 .rv__wall[data-count="1"] { columns: 1; max-width: 44rem; }
 .rv__wall[data-count="2"],
 .rv__wall[data-count="4"] { columns: 2; }
+@media (min-width: 1280px) {
+  /* four reviews stand in one row on wide screens */
+  .rv__wall[data-count="4"] { columns: 4; }
+  .rv__wall[data-count="4"] .rv__text { font-size: 1.25rem; }
+}
 .rv__card {
   display: grid;
   gap: 0.75rem;

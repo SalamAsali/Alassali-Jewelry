@@ -134,28 +134,11 @@ export default async function PortfolioPage() {
   return (
     <>
       <JsonLd id="portfolio-breadcrumb" data={breadcrumb} />
-      <section className="relative min-h-[60vh] flex items-center bg-soft-black text-white overflow-hidden">
-        <DotPattern />
-        <DiamondPattern className="text-white" />
-        <FloatingDiamonds />
-        <div className="section-container py-20 relative z-10 text-center">
-          <h1
-            className="text-4xl sm:text-7xl md:text-8xl lg:text-9xl font-bold"
-            style={{
-              fontFamily: 'var(--font-heading)',
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #8B7D6B 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
-            {heading}
-          </h1>
-          {intro ? (
-            <p className="mt-6 max-w-2xl mx-auto text-base md:text-lg text-warm-gray whitespace-pre-line">
-              {intro}
-            </p>
-          ) : null}
+      {/* The heading stands plain; the pieces are the page. */}
+      <section className="pg pg-sec pf-head">
+        <div className="wrap pg-stack">
+          <h1 className="pg-h1">{heading}</h1>
+          {intro ? <p className="pg-text pf-head__intro">{intro}</p> : null}
         </div>
       </section>
 

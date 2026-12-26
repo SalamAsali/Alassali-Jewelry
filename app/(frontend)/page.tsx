@@ -168,8 +168,8 @@ export default async function Home() {
       <section className="hm-mit hm-sec hm-dark" aria-labelledby="made-in-toronto-heading">
         <div className="hm-wrap hm-mit__wrap">
           <h2 id="made-in-toronto-heading" className="hm-mit__line">
-            MADE IN <br className="hm-mit__br" />
-            TORONTO
+            MADE <br className="hm-mit__br" />
+            IN TORONTO
           </h2>
           <TapGallery className="hm-mit__row" items={cms.pictures} sizes="(min-width: 768px) 17vw, 50vw" />
         </div>

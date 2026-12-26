@@ -370,7 +370,8 @@
 .hm-mit__row img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 400ms ease-out; }
 .hm-mit__row button:hover img { transform: scale(1.03); }
 @media (max-width: 767px) {
-  .hm-mit__line { font-size: var(--mit-size-phone, 20.6cqw); line-height: 0.82; white-space: normal; }
+  /* two lines on phones, the second with two words, so no word stands alone at the end */
+  .hm-mit__line { font-size: var(--mit-size-phone, 16cqw); line-height: 0.84; white-space: normal; }
   .hm-mit__br { display: inline; }
   /* two across, so each piece is larger than on the live site */
   .hm-mit__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
@@ -393,6 +394,10 @@
   transform: rotate(45deg);
 }
 .hm-proc__name { font-size: clamp(1.375rem, 0.7rem + 1.05vw, 1.875rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.005em; }
+@media (min-width: 1024px) {
+  /* in six columns every step's name stays on one line */
+  .hm-proc__name { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); white-space: nowrap; }
+}
 .hm-proc__name::before {
   content: counter(step, decimal-leading-zero);
   display: block;

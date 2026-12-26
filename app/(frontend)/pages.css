@@ -488,3 +488,84 @@
 @media (max-width: 1023px) {
   .pg-faq--2 { columns: 1; }
 }
+
+/* ---------- Portfolio ----------
+   The same grid, viewer and filters as before, set in the site's square,
+   hairline language. The pieces run wide and large, and every piece's name
+   is in view, not only under a pointer. Tapping a photo or a video opens it
+   full screen; there is no separate View button. */
+.pf-head { padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem); }
+.pf-head__intro { white-space: pre-line; }
+.pf.pf { padding-block: 0 var(--section-y); background: var(--paper); font-family: var(--font-body); }
+.pf .section-container { width: min(110rem, 100% - 2 * var(--gutter)); max-width: none; margin-inline: auto; padding-inline: 0; }
+.pf .grid { gap: clamp(0.5rem, 1vw, 1rem); }
+.pf .group > .rounded-lg { border: 0; border-radius: 0; box-shadow: none; }
+.pf .group .bg-gradient-to-t { opacity: 1; background: linear-gradient(to top, rgb(10 10 10 / 0.82), rgb(10 10 10 / 0) 46%); }
+.pf .group [aria-live="polite"] { font-size: 0.8125rem; }
+.pf .group h3 { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; }
+.pf :is(.rounded-lg, .rounded-2xl, .rounded-full) { border-radius: 0; }
+.pf .hidden.lg\:flex { flex-wrap: wrap; justify-content: flex-start; gap: 0.5rem; }
+.pf .hidden.lg\:flex > button { min-height: var(--btn-h); padding: 0 1.25rem; font-size: 0.875rem; letter-spacing: 0.1em; box-shadow: none; }
+.pf .max-w-4xl { max-width: none; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+
+/* ---------- Pages not yet rebuilt: two site-wide rules ----------
+   Words never start hidden: a block that was written to fade up into view is
+   in view from the first frame, with or without scripts. */
+main [style*="opacity:0"][style*="translateY"],
+main [style*="opacity: 0"][style*="translateY"] { opacity: 1 !important; transform: none !important; }
+
+/* The remaining pages (questions, locations, repairs, diamond setting, guides,
+   the master jeweler, Oakville, the inquiry form) keep their words, order and
+   behavior. Until each is rebuilt from the shared parts, these rules set them
+   in the same language: square corners, hairlines, the one button, the one
+   heading face, plain grounds. */
+main :where(h1, h2, h3):not([class*="hm-"], [class*="pg-"], [class*="rv__"], [class*="sp-"]) { font-weight: 600; letter-spacing: -0.012em; }
+main [class*="rounded-xl"],
+main [class*="rounded-2xl"],
+main [class*="rounded-lg"]:not(img),
+main :is(a, button, input, select, textarea)[class*="rounded"] { border-radius: 0; }
+main [class*="shadow-xl"],
+main [class*="shadow-2xl"],
+main [class*="shadow-lg"] { box-shadow: none; }
+main [class*="border-4"],
+main [class*="border-2"]:not(.btn) { border-width: 1px; }
+/* the old grey and outlined buttons become the site's one button */
+main a[class*="bg-glacier-grey"][class*="uppercase"],
+main button[class*="bg-glacier-grey"][class*="uppercase"],
+main a[class*="from-glacier-grey"],
+main button[class*="from-glacier-grey"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: 0 1.75rem;
+  border: 1.5px solid var(--chalk);
+  background: var(--chalk);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transform: none;
+}
+main a[class*="bg-glacier-grey"][class*="uppercase"]:hover,
+main button[class*="bg-glacier-grey"][class*="uppercase"]:hover,
+main a[class*="from-glacier-grey"]:hover,
+main button[class*="from-glacier-grey"]:hover { background: transparent; color: var(--chalk); transform: none; }
+main a[class*="border-white"][class*="uppercase"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: 0 1.75rem;
+  border: 1.5px solid rgb(244 244 241 / 0.6);
+  background: transparent;
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+main a[class*="border-white"][class*="uppercase"]:hover { background: var(--chalk); color: var(--ink); }
+/* no text under 13px anywhere */
+main :is(.text-xs, [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"]) { font-size: 0.8125rem; }
