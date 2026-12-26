@@ -34,15 +34,15 @@ const FALLBACK_DATA: FaqAccordionCategory[] = [
     questions: [
       { id: 'custom-1', question: 'How long does a custom piece take?', answer: 'Custom jewelry typically takes 4-8 weeks from design approval to completion. Complex pieces may take longer. We will provide a detailed timeline during your consultation.' },
       { id: 'custom-2', question: 'Can I see the design before production?', answer: 'Absolutely! We provide CAD renderings and detailed sketches before production begins. You can request revisions until you are completely satisfied with the design.' },
-      { id: 'custom-3', question: 'What is your return policy for custom pieces?', answer: 'Custom pieces are made to your specifications and are non-returnable. However, we offer complimentary resizing and adjustments within 30 days of delivery.' },
+      { id: 'custom-3', question: 'What is your return policy for custom pieces?', answer: 'Custom pieces are made to your specifications and are non-returnable. However, we offer complimentary adjustments within 30 days of delivery. Resizing is a paid service.' },
     ],
   },
   {
     category: 'Care & Maintenance',
     questions: [
       { id: 'care-1', question: 'How do I care for my jewelry?', answer: 'We provide detailed care instructions with every purchase. Generally, store jewelry in a soft pouch, avoid harsh chemicals, and clean with a soft cloth. Professional cleaning is recommended annually.' },
-      { id: 'care-2', question: 'Do you offer resizing?', answer: 'Yes. We offer free resizing for the first 30 days. After that, resizing is a paid service.' },
-      { id: 'care-3', question: 'What is your warranty?', answer: 'Every piece we craft includes free resizing for the first 30 days and one free cleaning in the first year. After that, resizing, cleaning and repairs are paid services.' },
+      { id: 'care-2', question: 'Do you offer resizing?', answer: 'Yes. Resizing is available as a paid service.' },
+      { id: 'care-3', question: 'What is your warranty?', answer: 'Every piece we craft includes one free cleaning in the first year. After that, cleaning and repairs are paid services. Resizing is always a paid service.' },
     ],
   },
 ]

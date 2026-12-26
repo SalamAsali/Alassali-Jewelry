@@ -155,7 +155,6 @@ export default function Page() {
         <li>GIA (natural) or IGI/GCAL (lab-grown) diamond certification</li>
         <li>Luxury presentation box</li>
         <li>One free cleaning in the first year</li>
-        <li>Free resizing for the first 30 days</li>
       </ul>
 
       <h2>How long does it take?</h2>
