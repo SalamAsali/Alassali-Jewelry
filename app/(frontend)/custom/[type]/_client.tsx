@@ -697,6 +697,11 @@ function LandingPage({ type, city, landing }: { type: string; city: City; landin
                     {page.name} →
                   </NextLink>
                 ))}
+                {/* Repair page link sits outside landing.relatedPages so a CMS
+                    override of that list cannot drop it. */}
+                <NextLink href="/jewelry-repair-toronto" className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline transition-all">
+                  Jewelry Repair →
+                </NextLink>
               </div>
             </motion.div>
           </div>

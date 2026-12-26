@@ -70,6 +70,7 @@ export default function Footer(props?: FooterProps) {
           <div>
             <h3 className="text-lg font-heading font-semibold mb-4">Studio</h3>
             <ul className="space-y-2 text-sm">
+              <li><Link href="/jewelry-repair-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Repairs &amp; Cleaning</Link></li>
               <li><Link href="/blog" className="text-warm-gray hover:text-glacier-grey transition-colors">Guides</Link></li>
               <li><Link href="/about/master-jeweler/mohammad-al-asali" className="text-warm-gray hover:text-glacier-grey transition-colors">Master Jeweler</Link></li>
               <li><Link href="/portfolio" className="text-warm-gray hover:text-glacier-grey transition-colors">Portfolio</Link></li>
