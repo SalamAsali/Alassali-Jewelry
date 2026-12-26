@@ -6,6 +6,7 @@ import JsonLd from '@/components/seo/JsonLd'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 import { getPortfolio } from '@/lib/getPortfolio'
+import { PREVIEW_SAMPLE_ENABLED, PREVIEW_SAMPLE_ITEM } from '@/lib/previewSample' // PREVIEW ONLY
 
 const floatingDiamonds = [
   { top: '5%', left: '8%', size: 64, opacity: 'opacity-[0.12]', anim: 'float 8s ease-in-out infinite' },
@@ -114,6 +115,9 @@ export default async function PortfolioPage() {
         })
       : FALLBACK_ITEMS
 
+  // PREVIEW ONLY: demo piece with a video, never on production.
+  const shownItems = PREVIEW_SAMPLE_ENABLED ? [PREVIEW_SAMPLE_ITEM, ...items] : items
+
   const categories = ['All', ...categoryNames]
 
   const breadcrumb = buildBreadcrumbSchema([
@@ -149,7 +153,7 @@ export default async function PortfolioPage() {
         </div>
       </section>
 
-      <PortfolioGrid items={items} categories={categories} />
+      <PortfolioGrid items={shownItems} categories={categories} />
     </>
   )
 }
