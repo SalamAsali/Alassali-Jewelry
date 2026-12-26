@@ -971,7 +971,7 @@ export default function PortfolioGrid({ items, categories: rawCategories }: Prop
       : items.filter((item) => item.category === activeCategory)
 
   return (
-    <section className="pf py-6 lg:py-24 bg-white relative overflow-hidden">
+    <section className="py-6 lg:py-24 bg-white relative overflow-hidden">
       <div className="section-container relative z-10">
         <div
           ref={primaryFilterRef}
@@ -1104,7 +1104,7 @@ export default function PortfolioGrid({ items, categories: rawCategories }: Prop
               <motion.div
                 key={item.id}
                 layout
-                initial={false}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3 }}

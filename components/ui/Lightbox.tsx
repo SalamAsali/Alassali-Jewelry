@@ -12,6 +12,8 @@ export type LightboxItem = {
   height: number
   /** Shown under the picture. Falls back to the alt text. */
   caption?: string
+  /** A video in place of the picture. It is only fetched once it is opened here. `src` is then its still, if it has one. */
+  video?: { url: string; mimeType?: string }
 }
 
 export type LightboxHandle = { open: (index: number) => void }
@@ -92,6 +94,11 @@ const Lightbox = forwardRef<LightboxHandle, Props>(function Lightbox({ items, on
             <X width={22} height={22} aria-hidden="true" />
           </button>
           <div className="lb__stage">
+            {item.video ? (
+              <video key={item.video.url} className="lb__img lb__video" controls autoPlay playsInline preload="metadata" poster={item.src || undefined} aria-label={item.alt}>
+                <source src={item.video.url} type={item.video.mimeType} />
+              </video>
+            ) : (
             <Image
               key={item.src}
               src={item.src}
@@ -102,6 +109,7 @@ const Lightbox = forwardRef<LightboxHandle, Props>(function Lightbox({ items, on
               loader={loaderFor(item.src)}
               className="lb__img"
             />
+            )}
           </div>
           <div className="lb__bar">
             <p className="lb__cap" aria-live="polite">

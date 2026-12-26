@@ -1,47 +1,10 @@
-import Image from 'next/image'
-import DiamondPattern from '@/components/DiamondPattern'
-import DotPattern from '@/components/DotPattern'
-import PortfolioGrid, { PortfolioGridItem } from '@/components/portfolio/PortfolioGrid'
+import PortfolioWall from '@/components/portfolio/PortfolioWall'
+import type { PortfolioGridItem } from '@/components/portfolio/PortfolioGrid'
 import JsonLd from '@/components/seo/JsonLd'
 import { buildBreadcrumbSchema } from '@/lib/seo/schema'
 import { SITE_CONFIG } from '@/lib/seo/siteConfig'
 import { getPortfolio } from '@/lib/getPortfolio'
-
-const floatingDiamonds = [
-  { top: '5%', left: '8%', size: 64, opacity: 'opacity-[0.12]', anim: 'float 8s ease-in-out infinite' },
-  { top: '12%', right: '6%', size: 48, opacity: 'opacity-[0.18]', anim: 'float-slow 12s ease-in-out infinite 1s' },
-  { top: '30%', left: '3%', size: 36, opacity: 'opacity-[0.15]', anim: 'float 10s ease-in-out infinite 2s' },
-  { top: '22%', right: '15%', size: 28, opacity: 'opacity-[0.22]', anim: 'float-slow 9s ease-in-out infinite 0.5s' },
-  { top: '50%', left: '6%', size: 52, opacity: 'opacity-[0.10]', anim: 'float-slow 14s ease-in-out infinite 3s' },
-  { top: '45%', right: '4%', size: 40, opacity: 'opacity-[0.15]', anim: 'float 7s ease-in-out infinite 1.5s' },
-  { top: '68%', left: '10%', size: 24, opacity: 'opacity-[0.25]', anim: 'float 6s ease-in-out infinite 2.5s' },
-  { top: '72%', right: '10%', size: 56, opacity: 'opacity-[0.10]', anim: 'float-slow 11s ease-in-out infinite 4s' },
-  { top: '85%', left: '20%', size: 32, opacity: 'opacity-[0.20]', anim: 'float 9s ease-in-out infinite 1s' },
-  { top: '88%', right: '22%', size: 20, opacity: 'opacity-[0.28]', anim: 'float-slow 8s ease-in-out infinite 3.5s' },
-  { top: '15%', left: '45%', size: 22, opacity: 'opacity-[0.20]', anim: 'float 7s ease-in-out infinite 0.5s' },
-  { top: '60%', left: '48%', size: 18, opacity: 'opacity-[0.25]', anim: 'float-slow 10s ease-in-out infinite 2s' },
-]
-
-function FloatingDiamonds() {
-  return (
-    <>
-      {floatingDiamonds.map((d, i) => (
-        <div
-          key={i}
-          className={`absolute pointer-events-none z-[5] ${d.opacity}`}
-          style={{
-            top: d.top,
-            left: 'left' in d ? d.left : undefined,
-            right: 'right' in d ? d.right : undefined,
-            animation: d.anim,
-          }}
-        >
-          <Image src="/images/icon-white.png" alt="" width={d.size} height={d.size} />
-        </div>
-      ))}
-    </>
-  )
-}
+import { getPortfolioPieces, type PortfolioPiece } from '@/lib/getCategoryPieces'
 
 const FALLBACK_HEADING = 'PORTFOLIO'
 
@@ -80,7 +43,10 @@ const FALLBACK_ITEMS: PortfolioGridItem[] = [
 ]
 
 export default async function PortfolioPage() {
-  const cms = await getPortfolio()
+  // The heading, intro and category names come from the CMS as before. The
+  // pieces are read with their real pixel sizes and their videos, in the
+  // studio's own order.
+  const [cms, cmsPieces] = await Promise.all([getPortfolio(), getPortfolioPieces()])
 
   const heading = cms?.page?.heading?.trim() || FALLBACK_HEADING
   const intro = cms?.page?.intro?.trim() || null
@@ -90,41 +56,16 @@ export default async function PortfolioPage() {
       ? cms.categories.map((c) => c.name)
       : FALLBACK_CATEGORIES
 
-  const items: PortfolioGridItem[] =
-    cms && cms.items.length > 0
-      ? cms.items.map((it) => {
-          const primary = it.image?.url
-          const extras = (it.additionalImages ?? [])
-            .map((img) => img?.url)
-            .filter((u): u is string => Boolean(u))
-          const images = [primary, ...extras].filter(
-            (u): u is string => Boolean(u)
-          )
-          return {
-            id: it.id,
-            name: it.name,
-            category: it.category?.name ?? 'Uncategorized',
-            image: primary ?? '/images/icon-transparent.png',
-            images:
-              images.length > 0 ? images : ['/images/icon-transparent.png'],
-            // Pieces with a video keep photos and videos in their Sanity order.
-            ...((it.media ?? []).some((m) => m.kind === 'video') && primary
-              ? {
-                  slides: [
-                    { kind: 'image' as const, src: primary },
-                    ...(it.media ?? []).map((m) =>
-                      m.kind === 'video'
-                        ? { kind: 'video' as const, url: m.url, poster: m.poster, mimeType: m.mimeType }
-                        : { kind: 'image' as const, src: m.url }
-                    ),
-                  ],
-                }
-              : {}),
-          }
-        })
-      : FALLBACK_ITEMS
-
-  const categories = ['All', ...categoryNames]
+  // If the CMS cannot be read, the page still shows the pieces kept in the repository.
+  const pieces: PortfolioPiece[] =
+    cmsPieces.length > 0
+      ? cmsPieces
+      : FALLBACK_ITEMS.map((item) => ({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          media: [{ kind: 'photo' as const, src: item.image, width: 1200, height: 1500, alt: item.name }],
+        }))
 
   const breadcrumb = buildBreadcrumbSchema([
     { name: 'Home', url: SITE_CONFIG.url },
@@ -132,17 +73,17 @@ export default async function PortfolioPage() {
   ])
 
   return (
-    <>
+    <div className="pg">
       <JsonLd id="portfolio-breadcrumb" data={breadcrumb} />
       {/* The heading stands plain; the pieces are the page. */}
-      <section className="pg pg-sec pf-head">
+      <section className="pg-sec pw-head">
         <div className="wrap pg-stack">
           <h1 className="pg-h1">{heading}</h1>
-          {intro ? <p className="pg-text pf-head__intro">{intro}</p> : null}
+          {intro ? <p className="pg-text pw-head__intro">{intro}</p> : null}
         </div>
       </section>
 
-      <PortfolioGrid items={items} categories={categories} />
-    </>
+      <PortfolioWall pieces={pieces} categories={categoryNames} />
+    </div>
   )
 }

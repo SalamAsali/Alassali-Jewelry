@@ -331,24 +331,34 @@
   .hm-stage--whole .hm-stage__cue { top: var(--pad); left: var(--pad); }
 }
 @media (max-width: 1023px) {
-  /* phones: heading, photo, name and buttons fill the first screen; the opening line follows */
+  /* Phones: the piece is the point of the page, so the photo takes most of the
+     first screen, whole, with the title above it and the main button under it.
+     The piece's name and the other pieces, the second button and the opening
+     line follow. */
   .hm-hero--page { display: block; min-height: 0; }
   .hm-hero__first {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(14rem, 1fr) auto auto;
-    grid-template-areas: "words" "stage" "base" "actions";
-    min-height: calc(100svh - var(--header-h) - 1.25rem);
+    grid-template-rows: auto clamp(15rem, calc(100svh - var(--header-h) - 14.5rem), 36rem) auto auto auto;
+    grid-template-areas: "words" "stage" "cta" "base" "more";
   }
+  .hm-hero--page .hm-hero__words { padding: 1rem var(--gutter) 0.5rem; }
+  .hm-hero--page .pg-h1 { font-size: clamp(2.25rem, 10.4vw, 3.75rem); }
+  .hm-hero--page .hm-hero__actions,
+  .hm-hero--page .hm-hero__buttons { display: contents; }
+  .hm-hero--page .hm-hero__buttons .btn:first-child { grid-area: cta; margin: 0.75rem var(--gutter); background: var(--ink); border-color: var(--ink); color: var(--chalk); }
+  .hm-hero--page .hm-hero__buttons .btn:last-child { grid-area: more; margin: 0 var(--gutter) 0.75rem; }
+  .hm-hero--page .sp-base { padding-bottom: 0.75rem; }
+  .hm-hero__first:has(.sp-base) { background: linear-gradient(180deg, transparent calc(100% - 9rem), var(--vault) calc(100% - 9rem)); }
+  .hm-hero--page .hm-hero__buttons .btn:last-child { border-color: rgb(244 244 241 / 0.6); color: var(--chalk); }
   .hm-hero__sub { max-width: none; padding: 0.5rem var(--gutter) 1.5rem; background: var(--vault); color: var(--chalk-2); }
-  .hm-hero--page .hm-hero__actions { padding-top: 0.375rem; }
-  .hm-hero--page .hm-hero__buttons { grid-template-columns: minmax(0, 1fr); }
   .hm-hero--plain { display: grid; }
   .hm-hero--plain .hm-hero__sub { padding: 0; background: none; color: var(--ink-2); }
-  .hm-hero--plain .hm-hero__actions { background: none; }
-  .hm-hero--plain .hm-hero__actions .btn--ink { background: var(--ink); border-color: var(--ink); color: var(--chalk); }
-  .hm-hero--plain .hm-hero__actions .btn--ink-line { border-color: var(--ink); color: var(--ink); }
-  .hm-stage--whole { --pad: 0.75rem; }
+  .hm-hero--plain .hm-hero__actions { display: block; background: none; }
+  .hm-hero--plain .hm-hero__buttons { display: grid; gap: 0.625rem; }
+  .hm-hero--plain .hm-hero__buttons .btn { margin: 0; }
+  .hm-hero--plain .hm-hero__buttons .btn:last-child { border-color: var(--ink); color: var(--ink); }
+  .hm-stage--whole { --pad: 0.625rem; }
   /* more than three pieces: the thumbnails take their own row under the name */
   .hm-base--many { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .hm-base--many .hm-base__pieces { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.375rem; }
@@ -489,24 +499,57 @@
   .pg-faq--2 { columns: 1; }
 }
 
-/* ---------- Portfolio ----------
-   The same grid, viewer and filters as before, set in the site's square,
-   hairline language. The pieces run wide and large, and every piece's name
-   is in view, not only under a pointer. Tapping a photo or a video opens it
-   full screen; there is no separate View button. */
-.pf-head { padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem); }
-.pf-head__intro { white-space: pre-line; }
-.pf.pf { padding-block: 0 var(--section-y); background: var(--paper); font-family: var(--font-body); }
-.pf .section-container { width: min(110rem, 100% - 2 * var(--gutter)); max-width: none; margin-inline: auto; padding-inline: 0; }
-.pf .grid { gap: clamp(0.5rem, 1vw, 1rem); }
-.pf .group > .rounded-lg { border: 0; border-radius: 0; box-shadow: none; }
-.pf .group .bg-gradient-to-t { opacity: 1; background: linear-gradient(to top, rgb(10 10 10 / 0.82), rgb(10 10 10 / 0) 46%); }
-.pf .group [aria-live="polite"] { font-size: 0.8125rem; }
-.pf .group h3 { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; }
-.pf :is(.rounded-lg, .rounded-2xl, .rounded-full) { border-radius: 0; }
-.pf .hidden.lg\:flex { flex-wrap: wrap; justify-content: flex-start; gap: 0.5rem; }
-.pf .hidden.lg\:flex > button { min-height: var(--btn-h); padding: 0 1.25rem; font-size: 0.875rem; letter-spacing: 0.1em; box-shadow: none; }
-.pf .max-w-4xl { max-width: none; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+/* ---------- Portfolio: the pieces big, in the studio's order ----------
+   Each tile is one piece. Tapping it opens the piece full screen, with all
+   of its photos and videos in their own order. There is no View button.
+   Tiles load small pictures first; a video is only fetched once it is opened. */
+.pw-head { padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem); }
+.pw-head__intro { white-space: pre-line; }
+.pw { --dpr: 1; padding-bottom: var(--section-y); }
+@media (min-resolution: 1.5dppx) { .pw { --dpr: 2; } }
+@media (min-resolution: 2.5dppx) { .pw { --dpr: 3; } }
+.pw__wrap { width: min(110rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.pw-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+.pw-filter__label { margin-right: 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+.pw-filter__btn {
+  min-height: var(--btn-h);
+  padding: 0 1.125rem;
+  border: 1.5px solid rgb(11 11 12 / 0.35);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+.pw-filter__btn:hover { border-color: var(--ink); }
+.pw-filter__btn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--chalk); }
+.pw-count { margin: 0 0 1rem; color: var(--ink-2); font-size: 0.9375rem; }
+.pw-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.75rem, 3vw, 3rem) clamp(0.75rem, 1.5vw, 1.5rem); }
+.pw-tile { display: block; width: 100%; padding: 0; border: 0; background: var(--wall); cursor: zoom-in; }
+.pw-tile__pic { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+.pw-tile__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 400ms ease-out; }
+.pw-tile:hover .pw-tile__pic img { transform: scale(1.02); }
+/* a wide photo is shown whole, and a small one at its real size, instead of being cut or enlarged to fill the tile */
+.pw-tile__pic--whole img { width: auto; height: auto; max-width: min(100%, calc(var(--src, 4000) * 1px / var(--dpr, 1))); max-height: 100%; margin: auto; object-fit: contain; }
+.pw-tile__play { position: absolute; right: 0.75rem; bottom: 0.75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; background: rgb(11 11 12 / 0.82); }
+.pw-tile__play::before { content: ""; margin-left: 0.2rem; border-left: 0.75rem solid var(--chalk); border-block: 0.5rem solid transparent; }
+.pw-name { margin-top: 0.75rem; font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.005em; }
+.pw-meta { margin-top: 0.125rem; color: var(--ink-2); font-size: 0.9375rem; }
+@media (min-width: 700px) {
+  .pw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .pw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1700px) {
+  .pw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* a video keeps clear of the caption bar, so its own controls are never covered */
+.lb__video { width: auto; max-width: 100vw; max-height: calc(100dvh - 10rem); background: #000; }
 
 /* ---------- Pages not yet rebuilt: two site-wide rules ----------
    Words never start hidden: a block that was written to fade up into view is

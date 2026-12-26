@@ -210,7 +210,7 @@ export const indexPhotos: Record<string, IndexPhoto> = {
   '/custom-wedding-bands-toronto': { src: '/images/home/index-wedding-wazir-khan-band-2580x1935.webp', width: 2580, height: 1935, alt: 'The Wazir Khan Band: Hand Engraved Wood Grain Wedding Band', focus: '50% 56%' },
   '/custom-rings-toronto': { src: '/images/home/index-rings-butterfly-wrap-2400x1600.webp', width: 2400, height: 1600, alt: 'Gold Butterfly Wrap Ring', focus: '50% 50%' },
   '/custom-pendants-toronto': { src: '/images/home/index-pendants-m-initial-1864x1881.webp', width: 1864, height: 1881, alt: 'Custom "M" Initial Pendant', focus: '52% 48%', whole: true },
-  '/custom-chains-toronto': { src: '/images/home/index-chains-curb-link-1800x2400.webp', width: 1800, height: 2400, alt: 'Silver curb link chain on a display bust', focus: '50% 45%' },
+  '/custom-chains-toronto': { src: '/images/home/index-chains-curb-link-1800x2400.webp', width: 1800, height: 2400, alt: 'Italian Made Silver Curb Link Chain', focus: '50% 45%' },
   '/custom-earrings-toronto': { src: '/images/home/index-earrings-cross-1400.webp', width: 1400, height: 1978, alt: 'Custom Cross Silver Medieval Inspired Earrings', focus: '62% 60%' },
   '/custom-bracelets-toronto': { src: '/images/home/index-bracelets-gold-cuban-2000x1500.webp', width: 2000, height: 1500, alt: 'Custom Al-Asali Gold Cuban Link Bracelet with Pave Diamond Clasp', focus: '50% 50%' },
   '/custom-grillz-toronto': { src: '/images/home/index-grillz-faceted-bottom-2400x1600.webp', width: 2400, height: 1600, alt: 'Custom Yellow Gold Faceted Bottom Grillz', focus: '45% 42%' },
