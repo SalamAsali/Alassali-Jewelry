@@ -540,6 +540,13 @@ function LandingPage({ type, city, landing }: { type: string; city: City; landin
             <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-stone text-center leading-relaxed">
               {landing.stoneNote}
             </motion.p>
+            {/* Internal link to the diamond setting service page */}
+            <p className="text-stone text-center text-sm mt-6 text-balance">
+              Every stone is set by hand in our Toronto studio.{' '}
+              <NextLink href="/diamond-setting-toronto" className="text-glacier-grey font-medium hover:text-glacier-grey-light hover:underline">
+                See how we set diamonds and gemstones →
+              </NextLink>
+            </p>
           </div>
         </section>
 

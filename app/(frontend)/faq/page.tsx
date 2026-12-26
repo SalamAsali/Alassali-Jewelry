@@ -34,7 +34,7 @@ const FALLBACK_DATA: FaqAccordionCategory[] = [
     questions: [
       { id: 'custom-1', question: 'How long does a custom piece take?', answer: 'Custom jewelry typically takes 4-8 weeks from design approval to completion. Complex pieces may take longer. We will provide a detailed timeline during your consultation.' },
       { id: 'custom-2', question: 'Can I see the design before production?', answer: 'Absolutely! We provide CAD renderings and detailed sketches before production begins. You can request revisions until you are completely satisfied with the design.' },
-      { id: 'custom-3', question: 'What is your return policy for custom pieces?', answer: 'Custom pieces are made to your specifications and are non-returnable. However, we offer complimentary adjustments within 30 days of delivery. Resizing is a paid service.' },
+      { id: 'custom-3', question: 'What is your return policy for custom pieces?', answer: 'Custom pieces are made to your specifications and are non-returnable.' },
     ],
   },
   {

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, User } from 'lucide-react'
+import { Menu, X, User, Wrench, Gem } from 'lucide-react'
 import { CHAIN_CATALOG_ENABLED } from '@/lib/featureFlags'
 
 const DEFAULT_LOGO = '/images/logo.png'
@@ -29,6 +29,12 @@ export default function Navigation(props?: NavigationProps) {
     { name: 'Earrings', path: '/custom-earrings-toronto', icon: '/images/icons/earrings.svg' },
     { name: 'Bracelets', path: '/custom-bracelets-toronto', icon: '/images/icons/bracelets.svg' },
     { name: 'Grillz', path: '/custom-grillz-toronto', icon: '/images/icons/grillz.svg' },
+  ]
+
+  // Two service pages shown under the 8 category boxes (2x2 boxes each on desktop).
+  const serviceMenu = [
+    { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: Wrench, blurb: 'Resizing, stone tightening, chain repair, cleaning and polishing' },
+    { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: Gem, blurb: 'Natural and lab-grown diamonds and gemstones, set by hand' },
   ]
 
   const chainsMenu = {
@@ -137,6 +143,24 @@ export default function Navigation(props?: NavigationProps) {
                                 <span className="text-sm font-bold text-soft-black group-hover:text-glacier-grey block">
                                   {item.name}
                                 </span>
+                              </div>
+                            </Link>
+                          ))}
+                          {serviceMenu.map(({ name, path, icon: Icon, blurb }) => (
+                            <Link
+                              key={name}
+                              href={path}
+                              className="group relative col-span-2 row-span-2 rounded-lg p-6 bg-white border-2 border-soft-black hover:border-glacier-grey transition-all duration-300 hover:scale-[1.03] flex"
+                              onClick={() => setOpenDropdown(null)}
+                              role="menuitem"
+                            >
+                              <div className="absolute inset-0 bg-glacier-grey/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
+                              <div className="relative z-10 m-auto text-center">
+                                <Icon className="w-14 h-14 mx-auto mb-4 text-soft-black group-hover:scale-110 transition-transform" strokeWidth={1.5} aria-hidden="true" />
+                                <span className="text-base font-bold text-soft-black group-hover:text-glacier-grey block mb-1 text-balance">
+                                  {name}
+                                </span>
+                                <span className="text-xs text-warm-gray block text-balance">{blurb}</span>
                               </div>
                             </Link>
                           ))}
@@ -262,6 +286,18 @@ export default function Navigation(props?: NavigationProps) {
                                 {bespoke.name}
                               </Link>
                             ))}
+                            <div className="border-t border-glacier-grey/20 pt-2">
+                              {serviceMenu.map((service) => (
+                                <Link
+                                  key={service.name}
+                                  href={service.path}
+                                  onClick={() => { setIsMenuOpen(false); setOpenDropdown(null); }}
+                                  className="block py-2 text-sm text-stone hover:text-glacier-grey transition-colors"
+                                >
+                                  {service.name}
+                                </Link>
+                              ))}
+                            </div>
                           </motion.div>
                         )}
                         {openDropdown === 'chains' && item.dropdownType === 'chains' && (

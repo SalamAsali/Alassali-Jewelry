@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import {
   ArrowRight,
   MessageSquare, Pencil, Gem, PenTool, Hammer, Gift,
-  MapPin, ShieldCheck, Diamond, Star, Sparkles, Phone, Mail, Calendar,
+  MapPin, ShieldCheck, Diamond, Star, Sparkles, Phone, Mail, Calendar, Wrench,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import DiamondPattern from '@/components/DiamondPattern'
@@ -113,6 +113,12 @@ const bespokeCategories = [
 ]
 
 // SEO trust pillars — the four reasons clients pick a custom jeweler in Toronto
+// Two service pages under the 8 categories (2x2 boxes each on desktop).
+const serviceCategories: { name: string; path: string; icon: LucideIcon; blurb: string }[] = [
+  { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: Wrench, blurb: 'Ring resizing, prong re-tipping, stone tightening, chain and clasp repair, cleaning, polishing and plating, done at our Toronto studio.' },
+  { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: Gem, blurb: 'Natural and lab-grown diamonds and gemstones, set by hand in prong, bezel, channel, pave, halo and more. Heirloom resets too.' },
+]
+
 const whyAlAssali: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: MapPin, title: 'Made in Toronto', body: 'Designed, cast, set, and finished entirely in-house in our Toronto studio. Nothing gets outsourced.' },
   { icon: ShieldCheck, title: 'Lifetime Guarantee', body: 'One free cleaning in the first year on every piece we craft.' },
@@ -372,6 +378,30 @@ export default function HomePageClient({ liveReviews, liveRating, liveReviewCoun
                   <h3 className="text-sm md:text-base font-bold text-deep-charcoal mb-2 group-hover:text-glacier-grey transition-colors">{cat.name}</h3>
                   <p className="text-xs text-taupe leading-relaxed flex-1">{cat.blurb}</p>
                   <span className="inline-flex items-center gap-1 text-glacier-grey text-xs font-medium mt-3 group-hover:gap-2 transition-all">
+                    Explore <ArrowRight className="w-3 h-3" />
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+            {serviceCategories.map(({ name, path, icon: Icon, blurb }, index) => (
+              <motion.div
+                key={name}
+                className="lg:col-span-2 lg:row-span-2"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: (bespokeCategories.length + index) * 0.07 }}
+              >
+                <Link
+                  href={path}
+                  className="group flex flex-col items-center justify-center text-center bg-white border-2 border-soft-black rounded-2xl p-6 md:p-7 lg:p-10 transition-all duration-500 hover:border-glacier-grey hover:shadow-xl hover:shadow-glacier-grey/10 hover:-translate-y-2 h-full"
+                >
+                  <div className="w-16 h-16 md:w-20 md:h-20 lg:w-28 lg:h-28 rounded-full bg-white border-2 border-soft-black group-hover:border-glacier-grey flex items-center justify-center mb-4 lg:mb-6 group-hover:shadow-lg group-hover:shadow-glacier-grey/20 transition-all duration-500">
+                    <Icon className="w-8 h-8 md:w-10 md:h-10 lg:w-14 lg:h-14 text-soft-black group-hover:scale-110 transition-transform duration-300" strokeWidth={1.5} aria-hidden="true" />
+                  </div>
+                  <h3 className="text-sm md:text-base lg:text-2xl font-bold text-deep-charcoal mb-2 lg:mb-3 group-hover:text-glacier-grey transition-colors text-balance">{name}</h3>
+                  <p className="text-xs lg:text-sm text-taupe leading-relaxed max-w-sm text-balance">{blurb}</p>
+                  <span className="inline-flex items-center gap-1 text-glacier-grey text-xs lg:text-sm font-medium mt-3 lg:mt-5 group-hover:gap-2 transition-all">
                     Explore <ArrowRight className="w-3 h-3" />
                   </span>
                 </Link>

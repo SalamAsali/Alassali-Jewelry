@@ -216,7 +216,7 @@ const primaryBtn =
 
 export default function JewelryRepairPage() {
   return (
-    <div className="min-h-screen bg-soft-black relative overflow-hidden" data-testid="repair-landing">
+    <div className="min-h-screen bg-soft-black relative overflow-hidden text-pretty [&_h1]:text-balance [&_h2]:text-balance [&_h3]:text-balance [&_li_span]:text-balance [&_p.text-sm]:text-balance" data-testid="repair-landing">
       <DotPattern />
       <DiamondPattern className="text-white" />
       <FloatingDiamonds />

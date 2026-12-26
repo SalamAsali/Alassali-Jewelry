@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -56,26 +56,21 @@ type Props = {
 
 type ViewerSlide = { kind: 'image'; src: string } | { kind: 'video'; url: string; poster?: string }
 
-/** "+ View" pill, bottom right of a card, that opens the full screen viewer. */
-function ExpandButton({ name, onOpen }: { name: string; onOpen: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
+/** Props that make a card's photo or video open the full screen viewer. */
+function openViewerProps(name: string, onOpen: () => void) {
+  return {
+    role: 'button' as const,
+    tabIndex: 0,
+    'aria-label': `Open ${name} full screen`,
+    'aria-haspopup': 'dialog' as const,
+    onClick: () => onOpen(),
+    onKeyDown: (e: ReactKeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
-        e.stopPropagation()
         onOpen()
-      }}
-      aria-label={`Open ${name} full screen`}
-      aria-haspopup="dialog"
-      className="absolute bottom-2 right-2 z-20 h-10 pl-3 pr-4 rounded-full bg-white text-soft-black shadow-lg ring-1 ring-black/10 hover:bg-glacier-grey-light flex items-center gap-1.5 whitespace-nowrap text-sm font-bold uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-soft-black focus:ring-offset-2 focus:ring-offset-white"
-    >
-      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-      <span aria-hidden="true">View</span>
-    </button>
-  )
+      }
+    },
+  }
 }
 
 /**
@@ -306,7 +301,10 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   return (
     <div ref={ref} className="group cursor-pointer">
       <div className="relative overflow-hidden rounded-lg border-4 border-soft-black shadow-lg">
-        <div className="aspect-square overflow-hidden bg-white relative">
+        <div
+          className="aspect-square overflow-hidden bg-white relative focus:outline-none focus-visible:ring-4 focus-visible:ring-glacier-grey"
+          {...openViewerProps(item.name, () => setViewerOpen(true))}
+        >
           {images.map((src, i) => (
             <img
               key={src + i}
@@ -324,7 +322,7 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name — identical to original */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-14 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-10 pointer-events-none">
           <h3
             className="text-lg max-[419px]:text-base font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -382,7 +380,6 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
           </>
         )}
 
-        <ExpandButton name={item.name} onOpen={() => setViewerOpen(true)} />
       </div>
       {viewerOpen && (
         <PortfolioViewer
@@ -525,7 +522,10 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
           if (Math.abs(dx) > 40) goTo(index + (dx < 0 ? 1 : -1))
         }}
       >
-        <div className="aspect-square overflow-hidden bg-white relative">
+        <div
+          className="aspect-square overflow-hidden bg-white relative focus:outline-none focus-visible:ring-4 focus-visible:ring-glacier-grey"
+          {...openViewerProps(item.name, () => setViewerOpen(true))}
+        >
           {slides.map((slide, i) =>
             slide.kind === 'image' ? (
               <img
@@ -586,7 +586,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
                 goTo(index + 1)
               }}
               aria-label="Show next image"
-              className="absolute top-0 bottom-14 right-0 w-[14%] z-[5] overflow-hidden border-l-2 border-white/80 shadow-[-8px_0_16px_rgba(0,0,0,0.35)]"
+              className="absolute inset-y-0 right-0 w-[14%] z-[5] overflow-hidden border-l-2 border-white/80 shadow-[-8px_0_16px_rgba(0,0,0,0.35)]"
             >
               <img
                 src={buildSanitySrc(nextSlide.src, 400)}
@@ -600,7 +600,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name, same as the photo card, but above the peek strip */}
-        <div className="absolute inset-0 z-[6] bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-14 pointer-events-none">
+        <div className="absolute inset-0 z-[6] bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end px-5 pt-5 pb-10 pointer-events-none">
           <h3
             className="text-lg max-[419px]:text-base font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -659,7 +659,6 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
           ))}
         </div>
 
-        <ExpandButton name={item.name} onOpen={() => setViewerOpen(true)} />
       </div>
       {viewerOpen && (
         <PortfolioViewer
