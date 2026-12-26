@@ -15,7 +15,8 @@ type Props = {
 /**
  * The opening: one real piece, held up in the glove. The visitor turns it
  * through the sides it was really photographed from (drag, arrow keys or the
- * two arrows), picks another piece, or taps it to see it full screen.
+ * two arrows on the photo), picks another piece in the bar under it, or taps
+ * it to see it full screen.
  * The first view is in the server HTML, so the page is complete before any
  * script runs.
  */
@@ -99,12 +100,14 @@ export default function PieceStage({ pieces, children }: Props) {
                 alt={i === view ? `${piece.name}, ${frame.view}` : ''}
                 width={frame.width}
                 height={frame.height}
-                sizes="(min-width: 1024px) 85vw, 190vw"
+                // drawn at the stage width times the zoom: 0.5 x 1.8 on wide screens, 1 x 1.8 x 1.2 on phones
+                sizes="(min-width: 1024px) 90vw, 216vw"
+                quality={85}
                 priority={first}
                 loading={first ? undefined : 'lazy'}
                 draggable={false}
                 data-on={i === view}
-                style={{ '--fx': frame.fx, '--fy': frame.fy, '--ar': frame.height / frame.width } as CSSProperties}
+                style={{ '--fx': frame.fx, '--fy': frame.fy, '--ar': frame.height / frame.width, '--src': frame.width, '--tall': frame.tall } as CSSProperties}
               />
             )
           })}
@@ -113,29 +116,34 @@ export default function PieceStage({ pieces, children }: Props) {
             <Maximize2 width={16} height={16} />
           </span>
         </button>
+
+        {/* Turning belongs to the photo, so it sits on the photo. */}
+        <div className="hm-stage__turn" role="group" aria-label="Turn the piece">
+          <button type="button" className="hm-stage__arrow" aria-label="Previous view" onClick={() => turn(-1)}>
+            <ChevronLeft width={20} height={20} aria-hidden="true" />
+          </button>
+          <span className="hm-stage__count" aria-live="polite">
+            View {view + 1} of {count}
+          </span>
+          <button type="button" className="hm-stage__arrow" aria-label="Next view" onClick={() => turn(1)}>
+            <ChevronRight width={20} height={20} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {children}
 
+      {/* Choosing another piece belongs to the base bar, beside the piece's name. */}
       <div className="hm-base">
         <p className="hm-base__label">
           <span className="hm-base__name">{piece.name}</span>
           <span className="hm-base__cat">{piece.category}</span>
         </p>
 
-        <div className="hm-base__turn" role="group" aria-label="Turn the piece">
-          <button type="button" className="hm-base__arrow" aria-label="Previous view" onClick={() => turn(-1)}>
-            <ChevronLeft width={20} height={20} aria-hidden="true" />
-          </button>
-          <span className="hm-base__count" aria-live="polite">
-            View {view + 1} of {count}
-          </span>
-          <button type="button" className="hm-base__arrow" aria-label="Next view" onClick={() => turn(1)}>
-            <ChevronRight width={20} height={20} aria-hidden="true" />
-          </button>
-        </div>
-
         <div className="hm-base__pieces" role="group" aria-label="Choose a piece">
+          <span className="hm-base__count">
+            Piece {pieceIndex + 1} of {pieces.length}
+          </span>
           {pieces.map((p, i) => {
             const frame = p.frames[0]
             return (

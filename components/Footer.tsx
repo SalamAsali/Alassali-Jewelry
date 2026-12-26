@@ -29,119 +29,109 @@ type FooterProps = {
 
 export default function Footer(props?: FooterProps) {
   const logo = props?.logoUrl ?? DEFAULT_LOGO
+  // Same logo file as the header: it has clear room around the mark.
+  const logoIsPadded = /-2000x1032\.png/.test(logo)
+  const logoSrc = logoIsPadded ? logo.replace(/\?w=300$/, '?w=640') : logo
   return (
-    <footer className="bg-deep-charcoal text-white">
-      <div className="section-container py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          {/* Brand */}
-          <div>
-            <Link href="/" className="flex items-center gap-3 mb-4">
-              <img
-                src={logo}
-                alt="Al-Asali Jewelry"
-                className="h-14 md:h-20 lg:h-24 w-auto"
-              />
-            </Link>
-            <p className="text-warm-gray text-sm mb-4">
-              {props?.tagline ?? DEFAULT_TAGLINE}
-            </p>
-            <div className="flex items-center gap-2 text-glacier-grey font-accent text-sm">
-              <MapPin className="w-4 h-4" />
-              <span>Made in Toronto</span>
-            </div>
-          </div>
-
-          {/* Custom Orders */}
-          <div>
-            <h3 className="text-lg font-heading font-semibold mb-4">Custom Orders</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/custom-engagement-rings-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Engagement Rings</Link></li>
-              <li><Link href="/custom-wedding-bands-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Wedding Bands</Link></li>
-              <li><Link href="/custom-rings-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Rings</Link></li>
-              <li><Link href="/custom-pendants-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Pendants</Link></li>
-              <li><Link href="/custom-chains-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Chains</Link></li>
-              <li><Link href="/custom-earrings-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Earrings</Link></li>
-              <li><Link href="/custom-bracelets-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Bracelets</Link></li>
-              <li><Link href="/custom-grillz-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Grillz</Link></li>
-            </ul>
-          </div>
-
-          {/* Guides & Studio */}
-          <div>
-            <h3 className="text-lg font-heading font-semibold mb-4">Studio</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/diamond-setting-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Diamond Setting</Link></li>
-              <li><Link href="/jewelry-repair-toronto" className="text-warm-gray hover:text-glacier-grey transition-colors">Repairs &amp; Cleaning</Link></li>
-              <li><Link href="/blog" className="text-warm-gray hover:text-glacier-grey transition-colors">Guides</Link></li>
-              <li><Link href="/about/master-jeweler/mohammad-al-asali" className="text-warm-gray hover:text-glacier-grey transition-colors">Master Jeweler</Link></li>
-              <li><Link href="/portfolio" className="text-warm-gray hover:text-glacier-grey transition-colors">Portfolio</Link></li>
-              <li><Link href="/faq" className="text-warm-gray hover:text-glacier-grey transition-colors">FAQ</Link></li>
-            </ul>
-          </div>
-
-          {/* Hours, Newsletter & Connect */}
-          <div>
-            <h3 className="text-lg font-heading font-semibold mb-4">Hours</h3>
-            <ul className="space-y-1.5 text-sm text-warm-gray mb-6">
-              <li className="flex justify-between"><span>Mon - Fri</span><span className="text-white">11:00 AM - 7:00 PM</span></li>
-              <li className="flex justify-between"><span>Saturday</span><span className="text-white">11:00 AM - 5:00 PM</span></li>
-              <li className="flex justify-between"><span>Sunday</span><span className="text-white">Closed</span></li>
-            </ul>
-
-            <h3 className="text-lg font-heading font-semibold mb-4">Sign Up For Shop Updates</h3>
-            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); }}>
-              <input
-                type="email"
-                placeholder="Your email address"
-                className="w-full px-4 py-2 rounded bg-charcoal border border-glacier-grey/30 text-white placeholder-warm-gray focus:border-glacier-grey focus:outline-none transition-colors"
-                required
-              />
-              <button
-                type="submit"
-                className="w-full bg-glacier-grey text-white px-6 py-2 rounded font-semibold hover:bg-glacier-grey-light transition-colors"
-              >
-                SUBSCRIBE
-              </button>
-            </form>
-            <div className="mt-6">
-              <h3 className="text-lg font-heading font-semibold mb-4">Connect</h3>
-              <ul className="space-y-3">
-                <li className="flex items-center gap-2 text-warm-gray text-sm">
-                  <Phone className="w-4 h-4 text-glacier-grey flex-shrink-0" />
-                  <a href="tel:+1-647-562-4340" className="hover:text-glacier-grey transition-colors">
-                    (647) 562-4340
-                  </a>
-                </li>
-                <li className="flex items-center gap-2 text-warm-gray text-sm">
-                  <Mail className="w-4 h-4 text-glacier-grey flex-shrink-0" />
-                  <a href="mailto:contact@alasalicustomjewelry.ca" className="hover:text-glacier-grey transition-colors">
-                    contact@alasalicustomjewelry.ca
-                  </a>
-                </li>
-                <li className="flex items-start gap-2 text-warm-gray text-sm">
-                  <MapPin className="w-4 h-4 text-glacier-grey flex-shrink-0 mt-0.5" />
-                  <span>624 Vaughan Rd York, Toronto, ON M6E 2X3</span>
-                </li>
-              </ul>
-              <div className="flex items-center gap-4 mt-6">
-                <a href={SITE_CONFIG.social.instagram} target="_blank" rel="nofollow noopener noreferrer" aria-label="Instagram" className="text-warm-gray hover:text-glacier-grey transition-colors">
-                  <Instagram className="w-5 h-5" />
-                </a>
-                <a href={SITE_CONFIG.social.tiktok} target="_blank" rel="nofollow noopener noreferrer" aria-label="TikTok" className="text-warm-gray hover:text-glacier-grey transition-colors">
-                  <TikTokIcon className="w-5 h-5" />
-                </a>
-                <a href={SITE_CONFIG.social.facebook} target="_blank" rel="nofollow noopener noreferrer" aria-label="Facebook" className="text-warm-gray hover:text-glacier-grey transition-colors">
-                  <Facebook className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-          </div>
+    <footer className="ft">
+      <div className="wrap ft__top">
+        {/* Brand */}
+        <div className="ft__brand">
+          <Link href="/" className="ft__logo" data-padded={logoIsPadded}>
+            <img src={logoSrc} alt="Al-Asali Jewelry" loading="lazy" />
+          </Link>
+          <p className="ft__tagline">{props?.tagline ?? DEFAULT_TAGLINE}</p>
+          <p className="ft__made">
+            <MapPin width={16} height={16} aria-hidden="true" />
+            <span>Made in Toronto</span>
+          </p>
         </div>
 
-        {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-charcoal text-center text-warm-gray text-sm">
-          <p>&copy; {new Date().getFullYear()} Al-Asali Jewelry. Crafted with precision in Toronto.</p>
+        {/* Custom Orders */}
+        <div className="ft__col">
+          <h3 className="ft__title">Custom Orders</h3>
+          <ul className="ft__links">
+            <li><Link href="/custom-engagement-rings-toronto">Engagement Rings</Link></li>
+            <li><Link href="/custom-wedding-bands-toronto">Wedding Bands</Link></li>
+            <li><Link href="/custom-rings-toronto">Rings</Link></li>
+            <li><Link href="/custom-pendants-toronto">Pendants</Link></li>
+            <li><Link href="/custom-chains-toronto">Chains</Link></li>
+            <li><Link href="/custom-earrings-toronto">Earrings</Link></li>
+            <li><Link href="/custom-bracelets-toronto">Bracelets</Link></li>
+            <li><Link href="/custom-grillz-toronto">Grillz</Link></li>
+          </ul>
         </div>
+
+        {/* Guides & Studio */}
+        <div className="ft__col">
+          <h3 className="ft__title">Studio</h3>
+          <ul className="ft__links">
+            <li><Link href="/diamond-setting-toronto">Diamond Setting</Link></li>
+            <li><Link href="/jewelry-repair-toronto">Repairs &amp; Cleaning</Link></li>
+            <li><Link href="/blog">Guides</Link></li>
+            <li><Link href="/about/master-jeweler/mohammad-al-asali">Master Jeweler</Link></li>
+            <li><Link href="/portfolio">Portfolio</Link></li>
+            <li><Link href="/faq">FAQ</Link></li>
+          </ul>
+        </div>
+
+        {/* Hours */}
+        <div className="ft__col ft__col--hours">
+          <h3 className="ft__title">Hours</h3>
+          <ul className="ft__hours">
+            <li><span>Mon - Fri</span><span>11:00 AM - 7:00 PM</span></li>
+            <li><span>Saturday</span><span>11:00 AM - 5:00 PM</span></li>
+            <li><span>Sunday</span><span>Closed</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="wrap ft__mid">
+        {/* Newsletter */}
+        <div className="ft__col">
+          <h3 className="ft__title">Sign Up For Shop Updates</h3>
+          <form className="ft__form" onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); }}>
+            <input type="email" placeholder="Your email address" aria-label="Your email address" className="ft__input" required />
+            <button type="submit" className="btn btn--chalk">
+              SUBSCRIBE
+            </button>
+          </form>
+        </div>
+
+        {/* Connect */}
+        <div className="ft__col">
+          <h3 className="ft__title">Connect</h3>
+          <ul className="ft__contact">
+            <li>
+              <Phone width={16} height={16} aria-hidden="true" />
+              <a href="tel:+1-647-562-4340">(647) 562-4340</a>
+            </li>
+            <li>
+              <Mail width={16} height={16} aria-hidden="true" />
+              <a href="mailto:contact@alasalicustomjewelry.ca">contact@alasalicustomjewelry.ca</a>
+            </li>
+            <li>
+              <MapPin width={16} height={16} aria-hidden="true" />
+              <span>624 Vaughan Rd York, Toronto, ON M6E 2X3</span>
+            </li>
+          </ul>
+          <div className="ft__social">
+            <a href={SITE_CONFIG.social.instagram} target="_blank" rel="nofollow noopener noreferrer" aria-label="Instagram">
+              <Instagram width={20} height={20} />
+            </a>
+            <a href={SITE_CONFIG.social.tiktok} target="_blank" rel="nofollow noopener noreferrer" aria-label="TikTok">
+              <TikTokIcon className="ft__tiktok" />
+            </a>
+            <a href={SITE_CONFIG.social.facebook} target="_blank" rel="nofollow noopener noreferrer" aria-label="Facebook">
+              <Facebook width={20} height={20} />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom */}
+      <div className="wrap ft__bottom">
+        <p>&copy; {new Date().getFullYear()} Al-Asali Jewelry. Crafted with precision in Toronto.</p>
       </div>
     </footer>
   )

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Calendar, Mail, Phone, Star } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { Calendar, Mail, Phone, Star } from 'lucide-react'
 import PieceStage from '@/components/home/PieceStage'
 import ServiceIndex from '@/components/home/ServiceIndex'
 import TapGallery, { type TapItem } from '@/components/home/TapGallery'
@@ -82,6 +83,20 @@ async function getCmsOverrides(): Promise<{ steps: ProcessStep[]; pictures: TapI
   return { steps, pictures }
 }
 
+/** Keeps the studio's name on one line wherever a heading wraps. The words are unchanged. */
+function keepName(text: string) {
+  return text.split('Al-Asali').flatMap((part, i) =>
+    i === 0
+      ? [part]
+      : [
+          <span key={i} className="hm-nw">
+            Al-Asali
+          </span>,
+          part,
+        ],
+  )
+}
+
 export default async function Home() {
   const [{ reviews, rating, totalReviews, source }, cms] = await Promise.all([fetchGoogleReviews(), getCmsOverrides()])
 
@@ -130,11 +145,11 @@ export default async function Home() {
       </section>
 
       {/* ===== WHAT WE MAKE: ten names, one real piece ===== */}
-      <section className="hm-svc hm-screen" data-testid="bespoke-services-section">
+      <section className="hm-svc hm-sec" data-testid="bespoke-services-section">
         <div className="hm-wrap hm-svc__grid">
           <header className="hm-svc__intro">
-            <p className="hm-label">{servicesIntro.label}</p>
             <h2 className="hm-h2">{servicesIntro.heading}</h2>
+            <p className="hm-lead">{servicesIntro.label}</p>
             <p className="hm-text">
               Al-Asali Jewelry is a Toronto-based custom jeweler. Master jeweler Mohammad Al-Asali designs and handcrafts every{' '}
               <Link href="/custom-engagement-rings-toronto">engagement ring</Link>,{' '}
@@ -150,31 +165,31 @@ export default async function Home() {
       </section>
 
       {/* ===== MADE IN TORONTO: the one oversized line ===== */}
-      <section className="hm-mit hm-screen hm-dark" aria-labelledby="made-in-toronto-heading">
+      <section className="hm-mit hm-sec hm-dark" aria-labelledby="made-in-toronto-heading">
         <div className="hm-wrap hm-mit__wrap">
           <h2 id="made-in-toronto-heading" className="hm-mit__line">
             MADE IN <br className="hm-mit__br" />
             TORONTO
           </h2>
-          <TapGallery className="hm-mit__row" items={cms.pictures} sizes="(min-width: 768px) 17vw, 33vw" />
+          <TapGallery className="hm-mit__row" items={cms.pictures} sizes="(min-width: 768px) 17vw, 50vw" />
         </div>
       </section>
 
-      {/* ===== OUR PROCESS: steps in a row ===== */}
-      <section className="hm-proc hm-screen" data-testid="process-section">
+      {/* ===== OUR PROCESS: a timeline, steps standing on and hanging from one line ===== */}
+      <section className="hm-proc hm-sec" data-testid="process-section">
         <div className="hm-wrap">
           <header className="hm-proc__head">
             <h2 className="hm-h2">{processIntro.heading}</h2>
             <p className="hm-text">{processIntro.line}</p>
           </header>
-          <ol className="hm-proc__row">
+          <ol className="hm-proc__line" style={{ '--cols': cms.steps.length + 1 } as CSSProperties}>
             {cms.steps.map((step, i) => (
-              <li key={`${step.label}-${i}`}>
+              <li key={`${step.label}-${i}`} style={{ '--col': i + 1, '--row': i % 2 === 0 ? 1 : 3 } as CSSProperties}>
                 {step.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={step.icon} alt={step.label} width={32} height={32} className="hm-proc__icon" loading="lazy" />
                 ) : null}
-                <h3 className="hm-h3">{step.label}</h3>
+                <h3 className="hm-proc__name">{step.label}</h3>
                 <p>{step.description}</p>
               </li>
             ))}
@@ -186,22 +201,20 @@ export default async function Home() {
       <section className="hm-maker hm-dark" data-testid="master-jeweler-section">
         <TapGallery className="hm-maker__pic" items={[makerPhoto]} sizes="(min-width: 1024px) 45vw, 100vw" />
         <div className="hm-maker__words">
-          <p className="hm-label">{maker.label}</p>
           <h2 className="hm-h2">{maker.heading}</h2>
+          <p className="hm-lead">{maker.label}</p>
           <p className="hm-text">{maker.body}</p>
           <Link href={maker.link.href} className="hm-link">
-            {maker.link.label} <ArrowRight width={16} height={16} aria-hidden="true" />
+            {maker.link.label}
           </Link>
         </div>
       </section>
 
       {/* ===== WHY AL-ASALI ===== */}
-      <section className="hm-why hm-screen" data-testid="why-section">
+      <section className="hm-why hm-sec" data-testid="why-section">
         <div className="hm-wrap hm-why__grid">
-          <header className="hm-why__head">
-            <h2 className="hm-h2">{why.heading}</h2>
-            <p className="hm-text">{why.body}</p>
-          </header>
+          <h2 className="hm-h2 hm-why__h2">{keepName(why.heading)}</h2>
+          <p className="hm-text">{why.body}</p>
           <ul className="hm-why__list">
             {why.pillars.map((pillar) => (
               <li key={pillar.title}>
@@ -223,12 +236,10 @@ export default async function Home() {
       />
 
       {/* ===== FAQ ===== */}
-      <section className="hm-faq hm-screen" data-testid="faq-section">
+      <section className="hm-faq hm-sec" data-testid="faq-section">
         <div className="hm-wrap hm-faq__grid">
-          <header className="hm-faq__head">
-            <h2 className="hm-h2">{faqIntro.heading}</h2>
-            <p className="hm-text">{faqIntro.body}</p>
-          </header>
+          <h2 className="hm-h2 hm-faq__h2">{faqIntro.heading}</h2>
+          <p className="hm-text hm-faq__intro">{faqIntro.body}</p>
           <div className="hm-faq__list">
             {homepageFaq.map((item) => (
               <details key={item.q} name="home-faq">
@@ -246,7 +257,7 @@ export default async function Home() {
       </section>
 
       {/* ===== HOW TO START, AND HOW WE WORK ===== */}
-      <section className="hm-close hm-screen hm-dark" data-testid="final-cta-section">
+      <section className="hm-close hm-sec hm-dark" data-testid="final-cta-section">
         <div className="hm-wrap hm-close__grid">
           <div className="hm-close__start">
             <h2 className="hm-h2">

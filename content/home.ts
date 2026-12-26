@@ -37,15 +37,15 @@ export const serviceCategories: ServiceCategory[] = [
 ]
 
 export const madeInToronto = {
-  // Same four pictures and alt texts as the live page, plus two more real chains
-  // that carry the two alt texts the live page used on its desktop copies.
+  // Six different pieces, each seen whole. The six alt texts are the live
+  // page's own, each on a piece it truly describes.
   pictures: [
-    { src: '/images/portfolio/chains-silver-cuban-link.jpg', alt: 'Silver Cuban chain crafted in Toronto', width: 3001, height: 2001, focus: '55% 50%' },
-    { src: '/images/portfolio/chains-cuban-link-choker.jpg', alt: 'Custom chain design crafted in Toronto', width: 1536, height: 2048, focus: '70% 45%' },
-    { src: '/images/portfolio/engagement-oval-halo-ring.jpg', alt: 'Custom diamond engagement ring', width: 1789, height: 2352, focus: '50% 42%' },
-    { src: '/images/portfolio/pendants-photo-medallions.jpg', alt: 'Custom photo pendants', width: 1469, height: 2048, focus: '50% 50%' },
-    { src: '/images/home/mit-silver-cuban-detail-1200.webp', alt: 'Silver Cuban chain - Toronto craftsmanship', width: 1200, height: 1078, focus: '50% 50%' },
-    { src: '/images/home/mit-gold-cuban-links-702.webp', alt: 'Custom gold chain - Toronto artistry', width: 702, height: 886, focus: '50% 50%' },
+    { src: '/images/home/mit-silver-cuban-chain-whole-1400.webp', alt: 'Silver Cuban chain crafted in Toronto', width: 1400, height: 2100, focus: '50% 50%' },
+    { src: '/images/home/mit-gold-anchor-chain-ring-1600.webp', alt: 'Custom chain design crafted in Toronto', width: 1600, height: 2000, focus: '50% 50%' },
+    { src: '/images/home/mit-oval-halo-pave-band-ring-1000.webp', alt: 'Custom diamond engagement ring', width: 1000, height: 1250, focus: '50% 50%' },
+    { src: '/images/portfolio/pendants-photo-medallions.jpg', alt: 'Custom photo pendants', width: 1469, height: 2048, focus: '50% 56%' },
+    { src: '/images/portfolio/chains-cuban-link-choker.jpg', alt: 'Silver Cuban chain - Toronto craftsmanship', width: 1536, height: 2048, focus: '50% 52%' },
+    { src: '/images/home/mit-gold-cuban-bracelet-1400.webp', alt: 'Custom gold chain - Toronto artistry', width: 1400, height: 1866, focus: '50% 50%' },
   ],
 }
 
@@ -125,6 +125,7 @@ export const closing = {
 
 export type Frame = {
   src: string
+  /** Real pixel size of the photo. The page never draws it larger than this. */
   width: number
   height: number
   /** What this view shows, for the alt text. */
@@ -132,28 +133,34 @@ export type Frame = {
   /** Where the piece sits in the picture, 0 to 1 from the left and from the top. */
   fx: number
   fy: number
+  /** How tall the piece is in the picture, as a share of the picture's width. Keeps a tall piece whole on a short screen. */
+  tall: number
 }
 
 export type HeroPiece = {
   id: string
   name: string
   category: string
-  /** How far the picture may be enlarged before it loses sharpness. */
+  /** How large the picture is drawn, as a share of the stage width. */
   zoom: number
   frames: Frame[]
 }
 
+// Order: the order the studio set for these pieces in its own portfolio.
+// Every frame is a full size camera original (3024 x 4032): the oval ring's
+// from the studio's Drive folder, the other two from the portfolio in Sanity.
+// To swap in a better photo, change src, width, height and the focus point
+// (fx, fy). The layout takes any size and never draws a photo past its real size.
 export const heroPieces: HeroPiece[] = [
   {
     id: 'oval-halo',
     name: 'Oval Diamond Hidden Halo Engagement Ring Two Tone',
     category: 'Engagement Rings',
-    zoom: 1.35,
+    zoom: 1.8,
     frames: [
-      { src: '/images/home/hero-oval-halo-1-front-1600.webp', width: 1600, height: 2134, view: 'front', fx: 0.52, fy: 0.5 },
-      { src: '/images/home/hero-oval-halo-2-three-quarter-1600.webp', width: 1600, height: 2132, view: 'three quarter view', fx: 0.44, fy: 0.47 },
-      { src: '/images/home/hero-oval-halo-3-profile-1600.webp', width: 1600, height: 2134, view: 'side view', fx: 0.54, fy: 0.48 },
-      { src: '/images/home/hero-oval-halo-4-through-the-band-1600.webp', width: 1600, height: 2134, view: 'seen through the band', fx: 0.5, fy: 0.51 },
+      { src: '/images/home/hero-oval-halo-1-front-3024.webp', width: 3024, height: 4032, view: 'front', fx: 0.52, fy: 0.49, tall: 0.2 },
+      { src: '/images/home/hero-oval-halo-2-side-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.535, fy: 0.465, tall: 0.22 },
+      { src: '/images/home/hero-oval-halo-3-through-the-band-3024.webp', width: 3024, height: 4032, view: 'seen through the band', fx: 0.5, fy: 0.485, tall: 0.31 },
     ],
   },
   {
@@ -162,10 +169,10 @@ export const heroPieces: HeroPiece[] = [
     category: 'Rings',
     zoom: 1.8,
     frames: [
-      { src: '/images/home/hero-j-signet-1-top-2000.webp', width: 2000, height: 2666, view: 'top', fx: 0.46, fy: 0.42 },
-      { src: '/images/home/hero-j-signet-2-side-2000.webp', width: 2000, height: 2666, view: 'side view', fx: 0.56, fy: 0.46 },
-      { src: '/images/home/hero-j-signet-3-other-side-2000.webp', width: 2000, height: 2666, view: 'other side', fx: 0.48, fy: 0.46 },
-      { src: '/images/home/hero-j-signet-4-inside-2000.webp', width: 2000, height: 2666, view: 'inside of the band', fx: 0.51, fy: 0.5 },
+      { src: '/images/home/hero-j-signet-1-top-3024.webp', width: 3024, height: 4032, view: 'top', fx: 0.46, fy: 0.42, tall: 0.19 },
+      { src: '/images/home/hero-j-signet-2-side-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.56, fy: 0.46, tall: 0.25 },
+      { src: '/images/home/hero-j-signet-3-other-side-3024.webp', width: 3024, height: 4032, view: 'other side', fx: 0.48, fy: 0.46, tall: 0.24 },
+      { src: '/images/home/hero-j-signet-4-inside-3024.webp', width: 3024, height: 4032, view: 'inside of the band', fx: 0.51, fy: 0.5, tall: 0.28 },
     ],
   },
   {
@@ -174,9 +181,9 @@ export const heroPieces: HeroPiece[] = [
     category: 'Wedding Bands',
     zoom: 1.8,
     frames: [
-      { src: '/images/home/hero-wazir-khan-band-1-2000.webp', width: 2000, height: 2666, view: 'inside and outside', fx: 0.51, fy: 0.4 },
-      { src: '/images/home/hero-wazir-khan-band-2-2000.webp', width: 2000, height: 2666, view: 'side view', fx: 0.49, fy: 0.42 },
-      { src: '/images/home/hero-wazir-khan-band-3-2000.webp', width: 2000, height: 2666, view: 'front', fx: 0.52, fy: 0.38 },
+      { src: '/images/home/hero-wazir-khan-band-1-3024.webp', width: 3024, height: 4032, view: 'inside and outside', fx: 0.51, fy: 0.4, tall: 0.33 },
+      { src: '/images/home/hero-wazir-khan-band-2-3024.webp', width: 3024, height: 4032, view: 'side view', fx: 0.49, fy: 0.42, tall: 0.29 },
+      { src: '/images/home/hero-wazir-khan-band-3-3024.webp', width: 3024, height: 4032, view: 'front', fx: 0.52, fy: 0.38, tall: 0.28 },
     ],
   },
 ]
@@ -191,7 +198,7 @@ export const indexPhotos: Record<string, IndexPhoto> = {
   '/custom-pendants-toronto': { src: '/images/home/index-pendants-quran-verse-1400.webp', width: 1400, height: 1866, alt: '18K Gold Quran Verse Pendant', focus: '50% 48%' },
   '/custom-chains-toronto': { src: '/images/home/index-chains-heavy-cuban-1800.webp', width: 1800, height: 1200, alt: 'Sterling Silver Heavy Cuban Link Chain', focus: '55% 50%' },
   '/custom-earrings-toronto': { src: '/images/home/index-earrings-cross-1400.webp', width: 1400, height: 1978, alt: 'Custom Cross Silver Medieval Inspired Earrings', focus: '62% 60%' },
-  '/custom-bracelets-toronto': { src: '/images/home/index-bracelets-cuban-pave-clasp-1400.webp', width: 1400, height: 1866, alt: 'Custom Al-Asali Gold Cuban Link Bracelet with Pave Diamond Clasp', focus: '50% 48%' },
+  '/custom-bracelets-toronto': { src: '/images/home/index-bracelets-cuban-clasp-close-1600.webp', width: 1600, height: 1280, alt: 'Custom Al-Asali Gold Cuban Link Bracelet with Pave Diamond Clasp, close view of the clasp', focus: '50% 50%' },
   '/custom-grillz-toronto': { src: '/images/home/index-grillz-fang-top-1800.webp', width: 1800, height: 1200, alt: 'Custom Gold 3-Tooth Fang Top Grillz', focus: '50% 56%' },
   '/diamond-setting-toronto': { src: '/images/home/index-setting-eternity-band-1170.webp', width: 1170, height: 2080, alt: 'Round Stone Eternity Band', focus: '50% 42%' },
   // Repairs and cleaning: no real photo on file yet, so no picture.

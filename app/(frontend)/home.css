@@ -3,6 +3,10 @@
    Direction: one real piece at a time, held up on a plain ground.
    Colors, type steps and spacing come from the tokens in globals.css.
    Nothing with words starts hidden: every sentence is in the server HTML.
+   Nothing a buyer must see sits behind a swipe. Text sits behind a tap only
+   where its title stays in view.
+   Only the opening fills the screen. Every other section is as tall as what
+   is in it, with the same room above and below.
    ========================================================================== */
 
 .hm {
@@ -13,52 +17,39 @@
   line-height: 1.6;
   overflow-x: clip;
 }
-.hm :where(h1, h2, h3) {
-  margin: 0;
-  color: inherit;
-  font-family: var(--font-heading);
-  text-wrap: balance;
-}
+.hm :where(h1, h2, h3) { margin: 0; color: inherit; font-family: var(--font-heading); text-wrap: balance; }
 .hm :where(p) { margin: 0; text-wrap: pretty; }
 .hm :where(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .hm-wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
 
-/* One section wrapper: fills the screen under the header, centers its content,
-   grows if it must, never clips. */
-.hm-screen {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  min-height: calc(100svh - var(--header-h));
-  padding-block: var(--section-y);
-}
+/* One rhythm for every section. */
+.hm-sec { padding-block: var(--section-y); }
 .hm-dark { background: var(--vault); color: var(--chalk); }
 
-/* Type: one H2, one H3, one label, one paragraph, on every section. */
-.hm-h2 { font-size: var(--h2); font-weight: 700; font-stretch: 112%; line-height: 1.08; letter-spacing: -0.015em; }
-.hm-h3 { font-size: var(--h3); font-weight: 650; line-height: 1.25; letter-spacing: -0.005em; }
-.hm-label { color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; }
+/* Type: one H2, one lead line, one paragraph, one text link, on every section.
+   Headings are the logo's own serif, set large and tight. */
+.hm-h2 { font-size: var(--h2); font-weight: 600; line-height: 1; letter-spacing: -0.015em; }
+.hm-lead { color: var(--ink); font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
 .hm-text { max-width: 68ch; color: var(--ink-2); }
 .hm-text a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .hm-text a:hover { text-decoration-thickness: 2px; }
-.hm-dark .hm-label,
+.hm-dark .hm-lead { color: var(--chalk); }
 .hm-dark .hm-text { color: var(--chalk-2); }
 .hm-dark .hm-text a { color: var(--chalk); }
 .hm-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   min-height: 2.75rem;
   color: inherit;
-  font-size: 0.875rem;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
-.hm-link svg { transition: transform 160ms ease-out; }
-.hm-link:hover svg { transform: translateX(4px); }
+.hm-link:hover { text-decoration-thickness: 2px; }
+.hm-nw { white-space: nowrap; }
 
 /* ---------- 1. Opening ---------- */
 .hm-hero {
@@ -76,25 +67,26 @@
   color: var(--ink);
 }
 .hm-hero__words { grid-area: words; align-self: end; padding: 1.5rem var(--gutter) 0 clamp(1rem, 3vw, 3.5rem); }
-.hm-hero__actions { grid-area: actions; align-self: start; padding: 2.5rem var(--gutter) 1.5rem clamp(1rem, 3vw, 3.5rem); }
+.hm-hero__actions { grid-area: actions; align-self: start; padding: 2rem var(--gutter) 1.5rem clamp(1rem, 3vw, 3.5rem); }
 
-.hm-h1 { display: grid; gap: 0.5rem; }
+.hm-h1 { display: grid; }
 .hm-h1__big {
   display: block;
-  font-size: clamp(3.25rem, 5.6vw, 6.5rem);
-  font-weight: 800;
-  font-stretch: 125%;
-  line-height: 0.9;
+  margin-left: -0.04em;
+  font-size: clamp(5rem, 8.8vw, 11rem);
+  font-weight: 600;
+  line-height: 0.78;
   letter-spacing: -0.02em;
 }
 .hm-h1__sub {
   display: block;
-  font-size: clamp(1.5rem, 2.25vw, 2.75rem);
+  margin-top: 0.12em;
+  font-size: clamp(2.25rem, 4vw, 5rem);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1;
   letter-spacing: -0.01em;
 }
-.hm-hero__line { margin-top: 1rem; color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.28em; line-height: 1.4; }
+.hm-hero__line { margin-top: 1.125rem; color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.32em; line-height: 1.4; }
 .hm-hero__buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .hm-hero__proof {
   display: inline-flex;
@@ -103,8 +95,8 @@
   min-height: 2.75rem;
   margin-top: 0.75rem;
   color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 500;
   text-decoration: none;
 }
 .hm-hero__proof:hover span:last-child { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -112,8 +104,12 @@
 
 /* The picture. It is sized and placed from where the piece sits in each photo
    (--fx, --fy), so the piece stays at the same spot on every screen and for
-   every side. --zoom is per piece, so no photo is enlarged past its sharpness. */
-.hm-stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; container-type: size; }
+   every side. It is never drawn larger than the photo's real pixels (--src),
+   whatever the screen's pixel density, so it is never soft from being enlarged.
+   A better photo can be dropped in from content/home.ts with no layout work. */
+.hm-stage { --dpr: 1; grid-area: stage; position: relative; min-height: 0; overflow: hidden; container-type: size; }
+@media (min-resolution: 1.5dppx) { .hm-stage { --dpr: 2; } }
+@media (min-resolution: 2.5dppx) { .hm-stage { --dpr: 3; } }
 .hm-stage__hit {
   position: absolute;
   inset: 0;
@@ -152,13 +148,17 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  background: rgb(11 11 12 / 0.78);
+  background: rgb(11 11 12 / 0.82);
   color: var(--chalk);
   pointer-events: none;
 }
 @supports (width: 1cqw) {
   .hm-stage__hit img {
-    --W: max(calc(var(--zoom, 1.4) * var(--boost, 1) * 100cqw), calc(100cqh / var(--ar, 1.3333)));
+    --Wcover: max(100cqw, calc(100cqh / var(--ar, 1.3333)));
+    /* as wide as the zoom asks, but never so large that the piece itself is taller than the stage */
+    --Wwant: min(calc(var(--zoom, 1.4) * var(--boost, 1) * 100cqw), calc(84cqh / var(--tall, 0.3)));
+    --Wreal: calc(var(--src, 1600) * 1px / var(--dpr, 1));
+    --W: max(var(--Wcover), min(var(--Wwant), var(--Wreal)));
     --H: calc(var(--W) * var(--ar, 1.3333));
     inset: auto;
     width: var(--W);
@@ -169,47 +169,70 @@
   }
 }
 
-/* The base bar: the black the glove rises out of. Label, turn, choose. */
-.hm-base {
-  grid-area: base;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+/* Turning the piece: on the photo, because it changes the photo. */
+.hm-stage__turn {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  display: flex;
   align-items: center;
-  gap: 0.5rem clamp(1rem, 2vw, 2rem);
-  min-height: 4rem;
-  padding: 0.625rem var(--gutter);
-  background: var(--vault);
+  background: rgb(11 11 12 / 0.82);
   color: var(--chalk);
 }
-.hm-base__label { display: grid; min-width: 0; }
-.hm-base__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
-.hm-base__cat { color: var(--chalk-2); font-size: 0.8125rem; line-height: 1.4; }
-.hm-base__turn { display: flex; align-items: center; gap: 0.25rem; }
-.hm-base__arrow {
+.hm-stage__arrow {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--btn-h);
+  height: var(--btn-h);
   padding: 0;
-  border: 1.5px solid var(--line-dark);
+  border: 0;
   background: transparent;
-  color: var(--chalk);
+  color: inherit;
   cursor: pointer;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-.hm-base__arrow:hover { background: var(--chalk); color: var(--ink); }
-.hm-base__count {
-  min-width: 6.75rem;
+.hm-stage__arrow:hover { background: var(--chalk); color: var(--ink); }
+.hm .hm-stage__arrow:focus-visible { outline: 2px solid var(--chalk); outline-offset: -4px; }
+.hm-stage__count {
+  min-width: 6.25rem;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
+  white-space: nowrap;
 }
-.hm-base__pieces { display: flex; gap: 0.5rem; }
+
+/* The base bar: the black the glove rises out of. The piece's name, and the
+   other pieces to choose from. */
+.hm-base {
+  grid-area: base;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem clamp(1rem, 2.5vw, 2.5rem);
+  min-height: 4.5rem;
+  padding: 0.625rem var(--gutter);
+  background: var(--vault);
+  color: var(--chalk);
+}
+.hm-base__label { display: grid; min-width: 0; }
+.hm-base__name { font-family: var(--font-heading); font-size: 1.375rem; font-weight: 600; line-height: 1.15; }
+.hm-base__cat { color: var(--chalk-2); font-size: 0.875rem; line-height: 1.4; }
+.hm-base__pieces { display: flex; align-items: center; gap: 0.5rem; }
+.hm-base__count {
+  margin-right: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 .hm-base__thumb {
-  --t: 2.75rem;
+  --t: var(--btn-h);
   position: relative;
   width: var(--t);
   height: var(--t);
@@ -228,7 +251,7 @@
   left: calc(var(--t) / 2 - var(--fx, 0.5) * var(--t) * 3.4);
   top: calc(var(--t) / 2 - var(--fy, 0.5) * var(--t) * 3.4 * var(--ar, 1.3333));
 }
-.hm-base__hint { color: var(--chalk-2); font-size: 0.8125rem; white-space: nowrap; }
+.hm-base__hint { color: var(--chalk-2); font-size: 0.875rem; white-space: nowrap; }
 
 @media (min-width: 1024px) {
   /* the photo's wall melts into the wall of the page */
@@ -238,7 +261,7 @@
   }
 }
 @media (max-width: 1279px) {
-  .hm-base { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .hm-base { grid-template-columns: minmax(0, 1fr) auto; }
   .hm-base__hint { display: none; }
 }
 @media (max-width: 1023px) {
@@ -249,26 +272,29 @@
     /* leaves a hint of the next section on phones */
     min-height: calc(100svh - var(--header-h) - 1.25rem);
   }
-  .hm-hero__words { align-self: auto; padding: 1rem var(--gutter) 0.75rem; }
-  .hm-h1 { gap: 0.25rem; }
-  .hm-h1__big { font-size: clamp(2.75rem, 13vw, 4.5rem); }
-  .hm-h1__sub { font-size: clamp(1.375rem, 6vw, 2rem); }
-  .hm-hero__line { margin-top: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.24em; }
-  .hm-stage { --boost: 1.2; --cx: 0.5; --cy: 0.47; }
-  .hm-base {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "label label" "turn pieces";
-    padding: 0.5rem var(--gutter) 0.25rem;
-  }
-  .hm-base__label { grid-area: label; }
-  .hm-base__name { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
-  .hm-base__cat { display: none; }
-  .hm-base__turn { grid-area: turn; }
-  .hm-base__pieces { grid-area: pieces; justify-content: flex-end; }
-  .hm-base__count { min-width: 6rem; font-size: 0.8125rem; letter-spacing: 0.06em; }
+  .hm-hero__words { align-self: auto; padding: 1.125rem var(--gutter) 0.875rem; }
+  .hm-h1__big { font-size: clamp(3.5rem, 18.4vw, 9rem); }
+  .hm-h1__sub { font-size: clamp(1.875rem, 8.6vw, 4rem); }
+  .hm-hero__line { margin-top: 0.625rem; letter-spacing: 0.28em; }
+  .hm-stage { --boost: 1.2; --cx: 0.5; --cy: 0.5; }
+  /* on a phone the piece fills the photo, so the two arrows move to the photo's
+     side edges and the count to its top corner, clear of the piece */
+  .hm-stage__turn { inset: 0; display: block; background: none; pointer-events: none; }
+  .hm-stage__arrow,
+  .hm-stage__count { position: absolute; background: rgb(11 11 12 / 0.82); pointer-events: auto; }
+  .hm-stage__arrow { top: 50%; width: 2.75rem; margin-top: calc(var(--btn-h) / -2); }
+  .hm-stage__arrow:first-child { left: 0; }
+  .hm-stage__arrow:last-child { right: 0; }
+  .hm-stage__count { top: 0.75rem; right: 0.75rem; display: grid; place-items: center; min-width: 0; height: 2.25rem; padding-inline: 0.75rem; }
+  .hm-base { align-items: start; gap: 0.75rem; min-height: 0; padding: 0.625rem var(--gutter) 0.375rem; }
+  .hm-base__name { font-size: 1.125rem; }
+  .hm-base__cat { font-size: 0.8125rem; }
+  .hm-base__pieces { display: grid; grid-template-columns: repeat(3, auto); justify-content: end; gap: 0.25rem 0.375rem; }
+  .hm-base__count { grid-column: 1 / -1; margin: 0; text-align: right; }
+  .hm-base__thumb { --t: 2.75rem; }
   .hm-hero__actions { align-self: auto; padding: 0.375rem var(--gutter) 0.625rem; background: var(--vault); }
   .hm-hero__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
-  .hm-hero__actions .btn { min-height: 3rem; padding-inline: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.08em; }
+  .hm-hero__actions .btn { padding-inline: 0.5rem; font-size: 0.8125rem; letter-spacing: 0.1em; }
   /* on the black base the two buttons swap to their dark ground versions */
   .hm-hero__actions .btn--ink { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
   .hm-hero__actions .btn--ink-line { border-color: rgb(244 244 241 / 0.6); color: var(--chalk); }
@@ -277,15 +303,16 @@
 
 /* ---------- 2. What we make ---------- */
 .hm-svc { background: var(--paper); }
-.hm-svc__grid {
+.hm-svc__grid { display: grid; gap: clamp(1.5rem, 3vw, 2.75rem); }
+.hm-svc__intro {
   display: grid;
-  grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0.75rem clamp(1.5rem, 4vw, 4.5rem);
+  align-items: end;
 }
-.hm-svc__intro { display: grid; gap: 1rem; align-content: start; }
+.hm-svc__intro .hm-h2 { grid-row: span 2; align-self: start; }
 
-.hm-idx { --gap: clamp(1.25rem, 2.5vw, 2.5rem); position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); column-gap: var(--gap); }
+.hm-idx { --gap: clamp(1.25rem, 2.5vw, 2.5rem); --names: 0.36; position: relative; display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); column-gap: var(--gap); }
 .hm-idx__row { grid-column: 1; display: block; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
 .hm-idx__row:last-child { border-bottom: 1px solid var(--line); }
 .hm .hm-idx__row:focus-visible { outline: none; }
@@ -293,20 +320,20 @@
 .hm-idx__head {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: clamp(2.75rem, 6.7svh, 4.5rem);
-  padding-inline: 0.75rem;
+  gap: 0.875rem;
+  min-height: clamp(3rem, 6.6svh, 3.5rem);
+  padding: 0.25rem 0.875rem;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-.hm-idx__icon { flex: none; width: 1.625rem; height: 1.625rem; object-fit: contain; }
-.hm-idx__name { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); font-weight: 650; line-height: 1.2; }
+.hm-idx__icon { flex: none; width: 1.75rem; height: 1.75rem; object-fit: contain; }
+.hm-idx__name { font-size: clamp(1.375rem, 0.9rem + 0.9vw, 2rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.005em; white-space: nowrap; }
 
 .hm-idx__panel {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc((100% - var(--gap)) * 0.375 + var(--gap));
+  left: calc((100% - var(--gap)) * var(--names) + var(--gap));
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.875rem;
@@ -317,25 +344,25 @@
 .hm-idx__pic { position: relative; min-height: 0; overflow: hidden; background: var(--wall); }
 .hm-idx__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .hm-idx__pic--words { display: grid; align-content: end; padding: clamp(1.25rem, 2.5vw, 2.5rem); background: var(--vault); }
-.hm-idx__pic--words p { max-width: 18ch; color: var(--chalk); font-size: clamp(1.5rem, 2.4vw, 2.5rem); font-stretch: 112%; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
-.hm-idx__cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; min-height: 4.25rem; }
-.hm-idx__cap p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.hm-idx__pic--words p { max-width: 16ch; color: var(--chalk); font-family: var(--font-heading); font-size: clamp(2rem, 3.4vw, 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.015em; }
+.hm-idx__cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: end; min-height: 3.25rem; }
+.hm-idx__cap p { max-width: 62ch; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
 .hm-idx__go {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
   justify-self: end;
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-size: 0.875rem;
+  font-weight: 600;
   letter-spacing: 0.1em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-transform: uppercase;
+  text-underline-offset: 0.35em;
   white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
   .hm-idx__row[data-active="true"] .hm-idx__panel { z-index: 1; opacity: 1; visibility: visible; transition: opacity 200ms ease-out; }
   .hm-idx__row[data-active="true"] .hm-idx__head { background: var(--ink); color: var(--chalk); }
-  .hm-idx__row[data-active="true"] .hm-idx__icon:not(.hm-idx__icon--line) { filter: invert(1); }
+  .hm-idx__row[data-active="true"] .hm-idx__icon { filter: invert(1); }
   /* without scripts: the row under the pointer or the keyboard takes over */
   .hm-idx:has(.hm-idx__row:hover, .hm-idx__row:focus-visible) .hm-idx__row[data-active="true"]:not(:hover, :focus-visible) .hm-idx__panel { opacity: 0; visibility: hidden; }
   .hm-idx:has(.hm-idx__row:hover, .hm-idx__row:focus-visible) .hm-idx__row[data-active="true"]:not(:hover, :focus-visible) .hm-idx__head { background: transparent; color: inherit; }
@@ -344,53 +371,55 @@
   .hm-idx__row:focus-visible .hm-idx__panel { z-index: 2; opacity: 1; visibility: visible; }
   .hm-idx__row:hover .hm-idx__head,
   .hm-idx__row:focus-visible .hm-idx__head { background: var(--ink); color: var(--chalk); }
-  .hm-idx__row:hover .hm-idx__icon:not(.hm-idx__icon--line),
-  .hm-idx__row:focus-visible .hm-idx__icon:not(.hm-idx__icon--line) { filter: invert(1); }
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-  /* small laptops: the names stay on one line */
-  .hm-idx__head { gap: 0.5rem; padding-inline: 0.5rem; }
-  .hm-idx__icon { width: 1.375rem; height: 1.375rem; }
-  .hm-idx__name { font-size: 1rem; }
+  .hm-idx__row:hover .hm-idx__icon,
+  .hm-idx__row:focus-visible .hm-idx__icon { filter: invert(1); }
 }
 @media (max-width: 1023px) {
-  .hm-svc__grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  /* the same ten rows, as a row of cards to swipe: one piece at a time, the next one peeking */
-  .hm-idx {
-    display: flex;
-    gap: 0.875rem;
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .hm-idx::-webkit-scrollbar { display: none; }
+  .hm-svc__intro { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .hm-svc__intro .hm-h2 { grid-row: auto; }
+  /* Phones and tablets: the same ten links as ten rows, each with its real
+     piece and all of its words in view. Nothing is behind a swipe or a tap. */
+  .hm-idx { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2rem; }
   .hm-idx__row,
-  .hm-idx__row:last-child { border: 0; }
+  .hm-idx__row:last-child { border-bottom: 0; }
   .hm-idx__row {
-    flex: 0 0 min(78vw, 21rem);
+    grid-column: auto;
     display: grid;
-    grid-template-areas: "pic" "head" "cap";
-    grid-template-rows: auto auto 1fr;
-    scroll-snap-align: start;
+    grid-template-columns: var(--thumb, 7rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
+    align-items: start;
+    padding-block: 1rem;
   }
   .hm-idx__panel { display: contents; opacity: 1; visibility: visible; }
-  .hm-idx__pic { grid-area: pic; aspect-ratio: 4 / 3; }
-  .hm-idx__head { grid-area: head; min-height: 2.75rem; margin-top: 0.5rem; padding-inline: 0; }
-  .hm-idx__cap { grid-area: cap; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; align-items: start; min-height: 0; }
-  .hm-idx__go { justify-self: start; min-height: 2rem; }
+  .hm-idx__pic { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: 1; }
+  .hm-idx__head { grid-column: 2; grid-row: 1; min-height: 0; padding: 0; gap: 0.625rem; }
+  .hm-idx__name { font-size: clamp(1.25rem, 6vw, 1.5rem); white-space: normal; }
+  .hm-idx__icon { width: 1.5rem; height: 1.5rem; }
+  .hm-idx__cap { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; align-items: start; min-height: 0; margin-top: 0.375rem; }
+  .hm-idx__go { justify-self: start; display: inline-flex; align-items: center; min-height: 1.75rem; }
+  /* the one row with no photo on file yet: its words take the full width */
+  .hm-idx__row:has(.hm-idx__pic--words) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .hm-idx__row:has(.hm-idx__pic--words) > .hm-idx__head,
+  .hm-idx__row:has(.hm-idx__pic--words) .hm-idx__cap { grid-column: 1; }
+  .hm-idx__row:has(.hm-idx__pic--words) .hm-idx__cap { grid-row: 3; }
+  .hm-idx__pic--words { grid-column: 1; grid-row: 2; display: block; aspect-ratio: auto; margin-top: 0.375rem; padding: 0; background: none; }
+  .hm-idx__pic--words p { max-width: none; color: var(--ink-2); font-family: var(--font-body); font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .hm-idx { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 374px) {
+  .hm-idx { --thumb: 6rem; }
 }
 
-/* ---------- 3. Made in Toronto ---------- */
-.hm-mit__wrap { container-type: inline-size; }
+/* ---------- 3. Made in Toronto: the page's one oversized line ---------- */
+.hm-mit__wrap { width: min(110rem, 100% - 2 * var(--gutter)); container-type: inline-size; }
 .hm-mit__line {
-  font-size: 8.15cqw;
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 0.9;
+  margin-left: -0.03em;
+  font-size: var(--mit-size, 11cqw);
+  font-weight: 600;
+  line-height: 0.8;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -398,8 +427,8 @@
 .hm-mit__row {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1vw, 0.875rem);
-  margin: clamp(1rem, 3.5svh, 2.25rem) 0 0;
+  gap: clamp(0.5rem, 1vw, 1rem);
+  margin: clamp(1.25rem, 2.6vw, 2.75rem) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -408,7 +437,6 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: 44svh;
   padding: 0;
   border: 0;
   background: #111;
@@ -416,87 +444,87 @@
   cursor: zoom-in;
 }
 .hm-mit__row img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 400ms ease-out; }
-.hm-mit__row button:hover img { transform: scale(1.04); }
+.hm-mit__row button:hover img { transform: scale(1.03); }
 @media (max-width: 767px) {
-  .hm-mit__line { font-size: 15.5cqw; white-space: normal; }
+  .hm-mit__line { font-size: var(--mit-size-phone, 20.6cqw); line-height: 0.82; white-space: normal; }
   .hm-mit__br { display: inline; }
-  .hm-mit__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hm-mit__row button { max-height: 22svh; }
+  /* two across, so each piece is larger than on the live site */
+  .hm-mit__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
 }
 
-/* ---------- 4. Our process ---------- */
+/* ---------- 4. Our process: a timeline ----------
+   One line. The steps stand on it and hang from it in turn, each on its own
+   stem, so a step has the room of two columns for its words. The line and the
+   stems are drawn from the start: nothing here waits for a scroll. */
 .hm-proc { background: var(--paper); }
-.hm-proc__head { display: grid; gap: 0.75rem; margin-bottom: clamp(1.5rem, 5svh, 3.5rem); }
-.hm-proc__row {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(1rem, 1.8vw, 2rem);
-  margin: 0;
-  padding: 1.25rem 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-/* the line fills as the steps come into view */
-.hm-proc__row::before {
+.hm-proc__head { display: grid; gap: 0.75rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.hm-proc__line { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.hm-proc__line li { position: relative; counter-increment: step; }
+.hm-proc__line li::before {
   content: "";
   position: absolute;
-  top: -1.5px;
-  left: 0;
-  width: 100%;
-  height: 2px;
+  width: 9px;
+  height: 9px;
   background: var(--ink);
-  transform-origin: left center;
+  transform: rotate(45deg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hm-proc__row::before {
-      animation: hm-fill 1ms linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 50%;
-    }
+.hm-proc__name { font-size: clamp(1.375rem, 0.7rem + 1.05vw, 1.875rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.005em; }
+.hm-proc__name::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.375rem;
+  color: var(--ink-2);
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.75rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 0.9;
+}
+.hm-proc__line p { margin-top: 0.5rem; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+.hm-proc__icon { width: 2rem; height: 2rem; margin-bottom: 0.5rem; object-fit: contain; }
+@media (min-width: 1024px) {
+  .hm-proc__line {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+    grid-template-rows: auto 1px auto;
   }
+  /* the line itself, between the two rows */
+  .hm-proc__line::before { content: ""; grid-column: 1 / -1; grid-row: 2; background: var(--ink); }
+  .hm-proc__line li {
+    grid-column: var(--col) / span 2;
+    grid-row: var(--row);
+    padding-inline: 1.125rem 1.5rem;
+    border-left: 1px solid var(--ink);
+  }
+  .hm-proc__line li:nth-child(odd) { align-self: end; padding-bottom: 1.75rem; }
+  .hm-proc__line li:nth-child(even) { align-self: start; padding-top: 1.75rem; }
+  .hm-proc__line li::before { left: -5px; }
+  .hm-proc__line li:nth-child(odd)::before { bottom: -5px; }
+  .hm-proc__line li:nth-child(even)::before { top: -5px; }
 }
-@keyframes hm-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.hm-proc__row li { display: grid; gap: 0.5rem; align-content: start; container-type: inline-size; }
-.hm-proc__row h3 { font-size: min(var(--h3), 8.6cqw); }
-.hm-proc__row p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
-.hm-proc__icon { width: 2rem; height: 2rem; object-fit: contain; }
 @media (max-width: 1023px) {
-  .hm-proc__row {
-    display: flex;
-    gap: 1.25rem;
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .hm-proc__row::-webkit-scrollbar { display: none; }
-  .hm-proc__row::before { display: none; }
-  .hm-proc__row li { flex: 0 0 min(72vw, 18rem); scroll-snap-align: start; }
+  /* all six steps in view, one under the other on one upright line */
+  .hm-proc__line { margin-left: 5px; border-left: 1px solid var(--ink); }
+  .hm-proc__line li { max-width: 40rem; padding: 0 0 1.75rem 1.5rem; }
+  .hm-proc__line li:last-child { padding-bottom: 0; }
+  .hm-proc__line li::before { top: 0.75rem; left: -5px; }
+  .hm-proc__name::before { font-size: 2.5rem; }
 }
 
 /* ---------- 5. The maker ---------- */
-.hm-maker {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  min-height: calc(100svh - var(--header-h));
-}
-.hm-maker__pic { position: relative; min-height: 20rem; margin: 0; padding: 0; list-style: none; }
+.hm-maker { display: grid; grid-template-columns: minmax(0, min(42%, 50rem)) minmax(0, 1fr); }
+.hm-maker__pic { position: relative; aspect-ratio: 1 / 1; margin: 0; padding: 0; list-style: none; }
 .hm-maker__pic li,
 .hm-maker__pic button { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hm-maker__pic button { padding: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-in; }
 .hm-maker__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .hm-maker__words {
   display: grid;
-  gap: 1rem;
+  gap: 0.875rem;
   align-content: center;
   justify-items: start;
-  padding: var(--section-y) var(--gutter) var(--section-y) clamp(1.5rem, 4vw, 4.5rem);
+  padding: var(--section-y) var(--gutter) var(--section-y) clamp(1.5rem, 5vw, 6rem);
 }
+.hm-maker__words .hm-text { margin-top: 0.25rem; }
 @media (min-width: 1024px) {
   /* the black behind the gloves melts into the black of the section */
   .hm-maker__pic {
@@ -505,24 +533,21 @@
   }
 }
 @media (max-width: 1023px) {
-  .hm-maker { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hm-maker__pic { min-height: 0; aspect-ratio: 4 / 3; max-height: 42svh; }
-  .hm-maker__words { padding: 1.5rem var(--gutter) var(--section-y); }
+  .hm-maker { grid-template-columns: minmax(0, 1fr); }
+  .hm-maker__pic { aspect-ratio: 4 / 3; max-height: 60svh; }
+  .hm-maker__words { padding: 1.75rem var(--gutter) var(--section-y); }
 }
 
 /* ---------- 6. Why ---------- */
 .hm-why { background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo)); }
-.hm-why__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
-.hm-why__head { display: grid; gap: 1rem; }
+.hm-why__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 2.5vw, 2.5rem) clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
+.hm-why__h2 { grid-column: 1 / -1; }
 .hm-why__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
-.hm-why__list li { display: grid; gap: 0.375rem; align-content: start; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); container-type: inline-size; }
+.hm-why__list li { display: grid; gap: 0.375rem; align-content: start; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); }
 .hm-why__list li:nth-child(odd) { padding-right: 1.5rem; }
 .hm-why__list li:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid var(--line); }
-.hm-why__list h3 { font-size: clamp(1.0625rem, 8.4cqw, 1.5rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.hm-why__list p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.55; }
-@media (max-width: 1279px) {
-  .hm-why__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
+.hm-why__list h3 { font-size: clamp(1.375rem, 0.7rem + 1.05vw, 1.875rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.005em; }
+.hm-why__list p { color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
 @media (max-width: 1023px) {
   .hm-why__grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -535,8 +560,8 @@
 
 /* ---------- 8. Questions ---------- */
 .hm-faq { background: linear-gradient(180deg, var(--wall-hi), var(--wall-lo)); }
-.hm-faq__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
-.hm-faq__head { display: grid; gap: 1rem; }
+.hm-faq__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.25rem, 2.5vw, 2.5rem) clamp(1.5rem, 4vw, 4.5rem); align-items: start; }
+.hm-faq__h2 { grid-column: 1 / -1; }
 .hm-faq__list details { border-top: 1px solid var(--line); }
 .hm-faq__list details:last-child { border-bottom: 1px solid var(--line); }
 .hm-faq__list summary {
@@ -544,13 +569,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: clamp(2.875rem, 6.2svh, 3.75rem);
-  padding-block: 0.5rem;
+  min-height: 3.75rem;
+  padding-block: 0.625rem;
   cursor: pointer;
   list-style: none;
 }
 .hm-faq__list summary::-webkit-details-marker { display: none; }
-.hm-faq__list summary h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.3; text-wrap: pretty; }
+.hm-faq__list summary h3 { font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem); font-weight: 600; line-height: 1.15; text-wrap: balance; }
 .hm-faq__plus {
   flex: none;
   display: grid;
@@ -558,6 +583,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border: 1.5px solid var(--ink);
+  font-family: var(--font-body);
   font-size: 1.125rem;
   line-height: 1;
   transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
@@ -565,7 +591,7 @@
 .hm-faq__list details[open] .hm-faq__plus { background: var(--ink); color: var(--chalk); transform: rotate(45deg); }
 .hm-faq__a { max-width: 68ch; padding: 0 3rem 1.25rem 0; color: var(--ink-2); }
 @media (min-width: 1024px) {
-  .hm-faq__head { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .hm-faq__intro { position: sticky; top: calc(var(--header-h) + 1.5rem); }
 }
 @media (max-width: 1023px) {
   .hm-faq__grid { grid-template-columns: minmax(0, 1fr); }
@@ -579,10 +605,10 @@
 .hm-close__start .btn { margin-top: 0.75rem; }
 .hm-close__how { display: grid; gap: 1rem; padding-left: clamp(1.5rem, 4vw, 4rem); border-left: 1px solid var(--line-dark); }
 .hm-close__contact { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-.hm-close__contact :where(a, span) { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--chalk); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.hm-close__contact :where(a, span) { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--chalk); font-size: 1rem; font-weight: 500; text-decoration: none; }
 .hm-close__contact a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .hm-close__contact span { color: var(--chalk-2); }
-.hm-close__areas { max-width: 60ch; color: var(--chalk-2); font-size: 0.875rem; line-height: 1.55; }
+.hm-close__areas { max-width: 60ch; color: var(--chalk-2); font-size: 0.9375rem; line-height: 1.5; }
 @media (max-width: 1023px) {
   .hm-close__grid { grid-template-columns: minmax(0, 1fr); }
   .hm-close__how { padding: 1.75rem 0 0; border-top: 1px solid var(--line-dark); border-left: 0; }

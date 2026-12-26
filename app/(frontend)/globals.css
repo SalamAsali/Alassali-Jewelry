@@ -19,10 +19,12 @@
     --soft-beige: #E8E3D9;
     --stone: #D4CFC5;
 
-    /* Typography: one family, loaded in app/layout.tsx */
-    --font-heading: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-body: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-accent: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Typography: the brand's two families, loaded in app/layout.tsx.
+       Headings in the serif that is one family with the logo, small text and
+       buttons in the plain sans. */
+    --font-heading: var(--font-display), 'Cormorant Garamond', Georgia, serif;
+    --font-body: var(--font-text), Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-accent: var(--font-text), Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     /* Tokens, named by job. A value that is not a token is a bug. */
     --wall-hi: #DEE0DC;      /* gallery wall, taken from the wall in the glove photos */
@@ -40,12 +42,12 @@
     --header-h: 4rem;
     --wrap: 82.5rem;
     --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 5rem);
-    --section-y: clamp(2.5rem, 1.2rem + 4.5vh, 6rem); /* height based, so sections fit short laptops */
+    --section-y: clamp(3rem, 2rem + 3.5vw, 6.5rem); /* height based, so sections fit short laptops */
 
-    --h2: clamp(1.75rem, 1.3rem + 1.9vw, 3.25rem);
+    --h2: clamp(2.5rem, 1.7rem + 3.1vw, 5rem); /* the serif has a small x height, so it is set large */
     --h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
-    --text: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-    --btn-h: 3.25rem;
+    --text: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    --btn-h: 3rem; /* the one button height, site wide */
 
     /* Semantic */
     --success: #4A7C59;
@@ -74,6 +76,11 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     color: var(--deep-charcoal);
+    font-optical-sizing: auto;
+  }
+  /* small headings read better in the text face */
+  h4, h5, h6 {
+    font-family: var(--font-body);
   }
 
   /* Smooth scrolling, and jumps that land clear of the sticky header */
@@ -253,6 +260,10 @@
    Shared parts of the rebuild (26 Dec 2026): one button, one full screen viewer
    ========================================================================== */
 
+/* The one content width, for the header, every page and the footer, so their
+   left edges line up. */
+.wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
+
 /* The one button. Square, one height, one type size, site wide. */
 :where(.btn) { display: inline-flex; } /* no weight, so "hidden md:inline-flex" still works on a button */
 .btn {
@@ -265,7 +276,7 @@
   border-radius: 0;
   font-family: var(--font-body);
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -277,8 +288,8 @@
 }
 .btn:active { transform: scale(0.98); }
 .btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-/* In the header only: the bar is 72 high, so its button is a step shorter */
-.btn--nav { min-height: 2.75rem; padding-inline: 1.25rem; }
+/* In the header: same height as every other button, a little less side room */
+.btn--nav { padding-inline: 1.25rem; }
 /* Main action on a light ground */
 .btn--ink { background: var(--ink); border-color: var(--ink); color: var(--chalk); }
 .btn--ink:hover { background: #2a2b2e; border-color: #2a2b2e; }
@@ -342,3 +353,123 @@
 .lb__btn:hover { background: var(--chalk); color: var(--ink); }
 .lb__btn:focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; }
 .lb__close { position: absolute; top: clamp(0.75rem, 2vw, 1.5rem); right: clamp(0.75rem, 2vw, 1.5rem); z-index: 2; }
+
+/* ---------- Header ----------
+   The logo file has clear room around the mark (about a quarter of its height
+   above and below). The picture is drawn at its live size and the bar is cut
+   closer, so the mark is as large as on the live site in a lower bar. */
+.site-nav__row { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
+.site-logo { display: flex; align-items: center; height: var(--header-h); overflow: hidden; }
+.site-logo img { width: auto; height: 3.25rem; max-width: none; }
+.site-logo[data-padded="true"] { margin-left: calc(var(--logo-h) * -0.213); }
+.site-logo[data-padded="true"] { --logo-h: 4.75rem; }
+.site-logo[data-padded="true"] img { height: var(--logo-h); margin-top: calc(var(--logo-h) * 0.04); }
+@media (min-width: 768px) {
+  .site-logo[data-padded="true"] { --logo-h: 6.25rem; }
+}
+
+/* The menu keeps its boxes, links and words. Square corners and hairlines, as on the rest of the site. */
+.site-nav [role="menu"] { border: 1px solid var(--line); border-radius: 0; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.18); }
+.site-nav [role="menu"] [role="menuitem"],
+.site-nav [role="menu"] [role="menuitem"] > div:first-child { border-radius: 0; }
+.site-nav [role="menu"] [role="menuitem"] { border: 1px solid var(--line); transform: none; }
+.site-nav [role="menu"] [role="menuitem"]:hover { border-color: var(--ink); transform: none; }
+.site-nav [role="menu"] [role="menuitem"] span { font-family: var(--font-body); }
+
+/* ---------- Reviews: a wall of cards, every review in view ---------- */
+.rv { padding-block: var(--section-y); font-family: var(--font-body); }
+.rv--light { background: var(--paper); color: var(--ink); }
+.rv--dark { background: var(--vault); color: var(--chalk); }
+.rv__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.rv__h2 { margin: 0; color: inherit; font-family: var(--font-heading); font-size: var(--h2); font-weight: 600; line-height: 1; letter-spacing: -0.015em; text-wrap: balance; }
+.rv__score { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2rem; margin: 0; font-size: 1rem; font-weight: 600; }
+.rv__stars { display: inline-flex; gap: 2px; color: #E9A800; }
+.rv__wall { columns: 3; column-gap: clamp(1rem, 1.6vw, 1.5rem); }
+.rv__wall[data-count="1"] { columns: 1; max-width: 44rem; }
+.rv__wall[data-count="2"],
+.rv__wall[data-count="4"] { columns: 2; }
+.rv__card {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin: 0 0 clamp(1rem, 1.6vw, 1.5rem);
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border: 1px solid var(--line);
+  background: #fff;
+  break-inside: avoid;
+}
+.rv--dark .rv__card { border-color: var(--line-dark); background: transparent; }
+.rv__text { margin: 0; color: inherit; font-family: var(--font-heading); font-size: clamp(1.3125rem, 1.2rem + 0.4vw, 1.5rem); font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+.rv__text--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+.rv__more { min-height: 2.75rem; margin-block: -0.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
+.rv__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; }
+.rv__name { font-size: 0.9375rem; font-weight: 600; }
+.rv__g { width: auto; height: 1rem; }
+.rv__when { color: var(--ink-2); font-size: 0.875rem; }
+.rv--dark .rv__when { color: var(--chalk-2); }
+.rv__all { margin: clamp(0.5rem, 1vw, 1rem) 0 0; }
+.rv__all a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-size: 1rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.rv__all a:hover { text-decoration-thickness: 2px; }
+.rv :where(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 1023px) {
+  .rv__wall,
+  .rv__wall[data-count="4"] { columns: 2; }
+}
+@media (max-width: 639px) {
+  .rv__wall,
+  .rv__wall[data-count="2"],
+  .rv__wall[data-count="4"] { columns: 1; }
+}
+
+/* ---------- Footer ---------- */
+.ft { background: var(--vault); color: var(--chalk); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
+.ft :where(a) { color: inherit; text-decoration: none; }
+.ft :where(a, button, input):focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; }
+.ft :where(ul) { margin: 0; padding: 0; list-style: none; }
+.ft :where(p) { margin: 0; }
+.ft__top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2.4fr) minmax(0, 2.4fr) minmax(0, 3.2fr); gap: 2.5rem clamp(1.5rem, 3vw, 3.5rem); padding-block: clamp(3rem, 5vw, 5rem) clamp(2rem, 3vw, 3rem); }
+.ft__mid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2.5rem clamp(1.5rem, 3vw, 3.5rem); padding-block: clamp(2rem, 3vw, 3rem); border-top: 1px solid var(--line-dark); }
+.ft__brand { display: grid; gap: 1rem; align-content: start; justify-items: start; }
+.ft__logo { display: block; }
+.ft__logo img { display: block; width: auto; height: 4.5rem; max-width: none; }
+.ft__logo[data-padded="true"] { --logo-h: 7.5rem; height: calc(var(--logo-h) * 0.56); margin-left: calc(var(--logo-h) * -0.213); overflow: hidden; }
+.ft__logo[data-padded="true"] img { height: var(--logo-h); margin-top: calc(var(--logo-h) * -0.2); }
+.ft__tagline { max-width: 34ch; color: var(--chalk-2); }
+.ft__made { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--chalk); font-weight: 500; }
+.ft__title { margin: 0 0 0.875rem; color: var(--chalk); font-family: var(--font-heading); font-size: 1.625rem; font-weight: 600; line-height: 1.1; }
+.ft__links a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--chalk-2); transition: color 140ms ease-out; }
+.ft__links a:hover { color: var(--chalk); text-decoration: underline; text-underline-offset: 0.25em; }
+.ft__hours { display: grid; gap: 0.5rem; }
+.ft__hours li { display: flex; justify-content: space-between; gap: 1rem; color: var(--chalk-2); }
+.ft__hours li span:last-child { color: var(--chalk); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ft__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 26rem; }
+.ft__input {
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: 0 1rem;
+  border: 1.5px solid rgb(244 244 241 / 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: var(--chalk);
+  font: inherit;
+}
+.ft__input::placeholder { color: var(--chalk-2); opacity: 1; }
+.ft__input:focus { border-color: var(--chalk); }
+.ft__contact { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
+.ft__contact li { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--chalk-2); }
+.ft__contact a { color: var(--chalk); }
+.ft__contact a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.ft__social { display: flex; gap: 0.25rem; margin: 0.75rem 0 0 -0.75rem; }
+.ft__social a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--chalk); transition: background-color 140ms ease-out, color 140ms ease-out; }
+.ft__social a:hover { background: var(--chalk); color: var(--ink); }
+.ft__tiktok { width: 1.25rem; height: 1.25rem; }
+.ft__bottom { padding-block: 1.25rem 1.75rem; border-top: 1px solid var(--line-dark); color: var(--chalk-2); font-size: 0.9375rem; }
+@media (max-width: 1023px) {
+  .ft__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ft__brand,
+  .ft__col--hours { grid-column: 1 / -1; }
+  .ft__col--hours { max-width: 24rem; }
+  .ft__mid { grid-template-columns: minmax(0, 1fr); }
+  .ft__links a { min-height: 2.75rem; }
+  .ft__title { font-size: 1.375rem; }
+}

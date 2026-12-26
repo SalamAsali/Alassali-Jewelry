@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Archivo } from 'next/font/google'
+import { Cormorant_Garamond, Inter } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import { getServerSideURL } from '@/lib/getURL'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
@@ -12,13 +12,22 @@ import {
 } from '@/lib/seo/schema'
 import { fetchGoogleReviews } from '@/lib/reviews/googlePlaces'
 
-// One family for the whole site, served from the site itself. The width axis
-// gives the wide capitals used for the big words.
-const archivo = Archivo({
+// The brand's own two families, kept from the live site and now served from
+// the site itself instead of a Google stylesheet.
+// Headings: Cormorant Garamond, one family with the logo's wordmark. Used in
+// its heavier weights so it holds on a phone.
+// Small text and buttons: Inter.
+const display = Cormorant_Garamond({
   subsets: ['latin'],
-  axes: ['wdth'],
+  weight: ['500', '600', '700'],
+  style: ['normal'],
   display: 'swap',
-  variable: '--font-archivo',
+  variable: '--font-display',
+})
+const text = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-text',
 })
 
 export const metadata: Metadata = {
@@ -47,7 +56,7 @@ export default async function RootLayout({
   const reviewsData = await fetchGoogleReviews()
 
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <head>
         {/* Warm up the image CDN connection — portfolio/product images are
             served from Sanity and this shaves ~150ms off the first request. */}

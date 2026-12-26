@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, User, Wrench, Gem } from 'lucide-react'
+import { Menu, X, User } from 'lucide-react'
 import { CHAIN_CATALOG_ENABLED } from '@/lib/featureFlags'
 
 const DEFAULT_LOGO = '/images/logo.png'
@@ -19,6 +19,11 @@ export default function Navigation(props?: NavigationProps) {
   const pathname = usePathname()
   const router = useRouter()
   const logo = props?.logoUrl ?? DEFAULT_LOGO
+  // The studio's logo file in the CMS has clear room around the mark. Knowing
+  // that, the header can show the mark at its full size in a lower bar. Any
+  // other logo file is simply fitted inside the bar.
+  const logoIsPadded = /-2000x1032\.png/.test(logo)
+  const logoSrc = logoIsPadded ? logo.replace(/\?w=300$/, '?w=640') : logo
 
   const bespokeMenu = [
     { name: 'Engagement Rings', path: '/custom-engagement-rings-toronto', icon: '/images/icons/engagement-rings.svg' },
@@ -33,8 +38,8 @@ export default function Navigation(props?: NavigationProps) {
 
   // Two service pages shown under the 8 category boxes (2x2 boxes each on desktop).
   const serviceMenu = [
-    { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: Wrench, blurb: 'Resizing, repairs, cleaning and polishing' },
-    { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: Gem, blurb: 'Diamonds and gemstones, set by hand' },
+    { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: '/images/icons/repairs.svg', blurb: 'Resizing, repairs, cleaning and polishing' },
+    { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: '/images/icons/diamond-setting.svg', blurb: 'Diamonds and gemstones, set by hand' },
   ]
 
   const chainsMenu = {
@@ -68,16 +73,12 @@ export default function Navigation(props?: NavigationProps) {
   ].filter((item) => CHAIN_CATALOG_ENABLED || item.dropdownType !== 'chains')
 
   return (
-    <nav className="sticky top-0 z-50 bg-soft-black border-b border-glacier-grey/30">
-      <div className="section-container">
-        <div className="flex items-center justify-between h-16 md:h-[72px]">
+    <nav className="site-nav sticky top-0 z-50 bg-soft-black border-b border-glacier-grey/30">
+      <div className="wrap">
+        <div className="site-nav__row">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <img
-              src={logo}
-              alt="Al-Asali Jewelry"
-              className="h-14 md:h-[68px] w-auto"
-            />
+          <Link href="/" className="site-logo" data-padded={logoIsPadded}>
+            <img src={logoSrc} alt="Al-Asali Jewelry" />
           </Link>
 
           {/* Desktop Menu */}
@@ -142,7 +143,7 @@ export default function Navigation(props?: NavigationProps) {
                               </div>
                             </Link>
                           ))}
-                          {serviceMenu.map(({ name, path, icon: Icon, blurb }) => (
+                          {serviceMenu.map(({ name, path, icon, blurb }) => (
                             <Link
                               key={name}
                               href={path}
@@ -152,7 +153,7 @@ export default function Navigation(props?: NavigationProps) {
                             >
                               <div className="absolute inset-0 bg-glacier-grey/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
                               <div className="relative z-10 flex items-center gap-3 text-left">
-                                <Icon className="w-8 h-8 shrink-0 text-soft-black group-hover:scale-110 transition-transform" strokeWidth={1.5} aria-hidden="true" />
+                                <img src={icon} alt="" className="w-9 h-9 shrink-0 object-contain group-hover:scale-110 transition-transform" />
                                 <span>
                                   <span className="text-sm font-bold text-soft-black group-hover:text-glacier-grey block leading-tight">{name}</span>
                                   <span className="text-[11px] text-warm-gray block leading-tight mt-0.5">{blurb}</span>

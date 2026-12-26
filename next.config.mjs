@@ -34,6 +34,8 @@ const FORM_LEGACY = '/custom-general' // first iteration of the flat URL
 const nextConfig = {
   trailingSlash: false,
   images: {
+    // 85 is used for the home page's large lead photos, 75 everywhere else.
+    qualities: [75, 85],
     remotePatterns: [
       {
         protocol: 'https',

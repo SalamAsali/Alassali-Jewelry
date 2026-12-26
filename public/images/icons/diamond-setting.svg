@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Diamond, side view, about to be set -->
+  <path d="M19.5 18 L26 10 L38 10 L44.5 18 L32 34 Z" fill="#1a1a1a" fill-opacity="0.08"/>
+  <path d="M19.5 18 L26 10 L38 10 L44.5 18 L32 34 Z"/>
+  <line x1="19.5" y1="18" x2="44.5" y2="18" stroke-width="1.2"/>
+  <path d="M26 10 L29 18 L32 10 L35 18 L38 10" stroke-width="0.9" opacity="0.55"/>
+  <path d="M29 18 L32 34 L35 18" stroke-width="0.9" opacity="0.55"/>
+  <!-- Prongs of the setting, open to receive it -->
+  <path d="M21.5 33 Q22 43 27.5 47.5"/>
+  <path d="M42.5 33 Q42 43 36.5 47.5"/>
+  <line x1="28" y1="40.5" x2="29.2" y2="46.5" stroke-width="1.2"/>
+  <line x1="36" y1="40.5" x2="34.8" y2="46.5" stroke-width="1.2"/>
+  <!-- Head and the top of the band -->
+  <path d="M27.5 47.5 Q32 49.5 36.5 47.5"/>
+  <path d="M27.5 47.5 Q21.5 50.5 19.5 58"/>
+  <path d="M36.5 47.5 Q42.5 50.5 44.5 58"/>
+  <path d="M25 54 Q32 51 39 54" stroke-width="1" opacity="0.4"/>
+  <!-- Sparkles -->
+  <g stroke-width="1.1" opacity="0.6">
+    <line x1="52" y1="12" x2="52" y2="6"/>
+    <line x1="49" y1="9" x2="55" y2="9"/>
+  </g>
+  <g stroke-width="0.9" opacity="0.5">
+    <line x1="11" y1="30" x2="11" y2="26"/>
+    <line x1="9" y1="28" x2="13" y2="28"/>
+  </g>
+</svg>

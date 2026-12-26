@@ -3,27 +3,31 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Gem, Wrench } from 'lucide-react'
 import { bespokeCategories, serviceCategories, indexPhotos } from '@/content/home'
 
 type Row = {
   name: string
   path: string
   blurb: string
-  /** One of the brand's own drawn icons, or a line icon for the two service pages. */
-  icon: { kind: 'brand'; src: string } | { kind: 'line'; which: 'wrench' | 'gem' }
+  /** One of the brand's own drawn icons. The two service pages have theirs drawn in the same hand. */
+  icon: string
+  /** The two service icons are new drawings with nothing to describe, so they carry no alt text. */
+  iconAlt: string
 }
 
+const serviceIcons = { wrench: '/images/icons/repairs.svg', gem: '/images/icons/diamond-setting.svg' } as const
+
 const rows: Row[] = [
-  ...bespokeCategories.map((c): Row => ({ name: c.name, path: c.path, blurb: c.blurb, icon: { kind: 'brand', src: c.icon } })),
-  ...serviceCategories.map((c): Row => ({ name: c.name, path: c.path, blurb: c.blurb, icon: { kind: 'line', which: c.icon } })),
+  ...bespokeCategories.map((c): Row => ({ name: c.name, path: c.path, blurb: c.blurb, icon: c.icon, iconAlt: `${c.name} icon` })),
+  ...serviceCategories.map((c): Row => ({ name: c.name, path: c.path, blurb: c.blurb, icon: serviceIcons[c.icon], iconAlt: '' })),
 ]
 
 /**
  * What do you make? Ten names beside one large real piece. Pointing at a name,
  * or reaching it with the keyboard, changes the piece and its few lines. Each
  * row is one link to that page, as on the live site, and every word is in the
- * server HTML. On phones the same rows become a row of cards to swipe.
+ * server HTML. On phones the same ten rows stand one under the other, each
+ * with its piece and all of its words in view.
  */
 export default function ServiceIndex() {
   const [active, setActive] = useState(0)
@@ -42,14 +46,8 @@ export default function ServiceIndex() {
             onFocus={() => setActive(i)}
           >
             <div className="hm-idx__head">
-              {row.icon.kind === 'brand' ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={row.icon.src} alt={`${row.name} icon`} width={26} height={26} className="hm-idx__icon" loading="lazy" />
-              ) : row.icon.which === 'wrench' ? (
-                <Wrench className="hm-idx__icon hm-idx__icon--line" strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Gem className="hm-idx__icon hm-idx__icon--line" strokeWidth={1.5} aria-hidden="true" />
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={row.icon} alt={row.iconAlt} width={28} height={28} className="hm-idx__icon" loading="lazy" />
               <h3 className="hm-idx__name">{row.name}</h3>
             </div>
 
@@ -69,9 +67,7 @@ export default function ServiceIndex() {
                   </div>
                   <div className="hm-idx__cap">
                     <p>{row.blurb}</p>
-                    <span className="hm-idx__go">
-                      Explore <ArrowRight width={14} height={14} aria-hidden="true" />
-                    </span>
+                    <span className="hm-idx__go">Explore</span>
                   </div>
                 </>
               ) : (
@@ -81,9 +77,7 @@ export default function ServiceIndex() {
                     <p>{row.blurb}</p>
                   </div>
                   <div className="hm-idx__cap">
-                    <span className="hm-idx__go">
-                      Explore <ArrowRight width={14} height={14} aria-hidden="true" />
-                    </span>
+                    <span className="hm-idx__go">Explore</span>
                   </div>
                 </>
               )}
