@@ -174,7 +174,7 @@ export default async function CityPage({ params }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: Gem, title: 'Certified Materials', desc: '10K, 14K & 18K gold. Natural and lab-grown diamonds, ethically sourced.' },
-              { icon: Shield, title: 'Lifetime Guarantee', desc: 'Free polishing, rhodium re-plating, and resizing for life on every piece.' },
+              { icon: Shield, title: 'Lifetime Guarantee', desc: 'Free resizing for life and one free cleaning in the first year on every piece.' },
               { icon: Diamond, title: 'GIA-Graded Diamonds', desc: 'Conflict-free diamonds graded to GIA standards. Full certification included.' },
               { icon: Award, title: 'Master Craftsmanship', desc: 'Every custom piece is handcrafted in-house by master jeweler Mohammad Al-Asali.' },
             ].map((card) => (

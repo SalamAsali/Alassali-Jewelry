@@ -46,7 +46,7 @@ export const landingContent: Record<string, {
       { q: 'Which diamond shape is best for me?', a: 'Round brilliant is the most popular for its fire, oval and pear look larger per carat, princess and emerald cuts suit modern tastes, and cushion and radiant offer vintage warmth. During consultation we walk through every shape with loose stones, virtually on camera or in-person by appointment, so you can compare before choosing.' },
       { q: 'Can I reset a family diamond into my new engagement ring?', a: 'Yes. Heirloom resets are some of our most meaningful projects. We carefully remove your existing stone and design a new setting around it, preserving the sentiment while modernizing the look.' },
       { q: 'Do you offer flexible payment options for custom engagement rings?', a: 'Yes. For custom orders, a deposit is required to begin production, with the balance due before shipping. Contact us during consultation and we\'ll work out an arrangement that fits your timeline.' },
-      { q: 'Do you resize engagement rings for free?', a: 'Yes. Every custom engagement ring we create includes free resizing within the first year, and free resizing for life if you have any significant finger-size change. Free cleanings and inspections for life as well.' },
+      { q: 'Do you resize engagement rings for free?', a: 'Yes. Every custom engagement ring we create includes free resizing within the first year, and free resizing for life if you have any significant finger-size change. You also get one free cleaning in the first year. After that, cleaning and repairs are paid services.' },
       { q: 'Where are you based?', a: 'Al-Asali Jewelry Studio is a Toronto-based bespoke jeweler that operates by appointment only, offering free virtual consultations via Zoom, phone, or message, complimentary secure insured delivery across Toronto and the GTA, and optional in-person meetings in Toronto at a time that works for you.' },
     ],
     relatedPages: [
@@ -215,7 +215,7 @@ export const landingContent: Record<string, {
       { q: 'What metals are available for earrings?', a: '10K, 14K, and 18K gold in yellow, white, and rose, plus platinum and sterling silver. Platinum is the most durable and hypoallergenic which is ideal if you have sensitive ears.' },
       { q: 'What\'s the difference between push-back and screw-back studs?', a: 'Push-back (friction-back) is the standard and easiest to wear daily, while screw-back offers more security for high-value diamonds you never want to lose. We offer both and will recommend based on stone size and how you\'ll wear them.' },
       { q: 'How long do custom earrings take in Toronto?', a: 'Diamond studs take 2-3 weeks, plain gold hoops 2-3 weeks, pavé hoops 3-4 weeks, chandelier and complex multi-stone designs 4-5 weeks. Rush production available.' },
-      { q: 'Can I get earrings re-plated or diamonds tightened?', a: 'Yes. We provide free rhodium re-plating and free diamond tightening for life on every pair we create. We also service earrings from other jewelers at competitive rates.' },
+      { q: 'Can I get earrings re-plated or diamonds tightened?', a: 'Yes. Every pair we create includes one free cleaning in the first year. After that, re-plating, diamond tightening and other repairs are paid services. We also service earrings from other jewelers at competitive rates.' },
     ],
     relatedPages: [
       { name: 'Custom Pendants', path: '/custom-pendants-toronto' },

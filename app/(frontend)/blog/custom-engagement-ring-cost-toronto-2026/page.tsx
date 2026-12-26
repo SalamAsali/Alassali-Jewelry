@@ -154,7 +154,7 @@ export default function Page() {
         <li>Hand-setting by our master jeweler</li>
         <li>GIA (natural) or IGI/GCAL (lab-grown) diamond certification</li>
         <li>Luxury presentation box</li>
-        <li>Lifetime free cleanings, polishing, and inspections</li>
+        <li>One free cleaning in the first year</li>
         <li>Free resizing within the first year</li>
       </ul>
 

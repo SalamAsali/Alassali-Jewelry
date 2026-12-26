@@ -130,7 +130,7 @@ const steps: { icon: LucideIcon; label: string; desc: string }[] = [
 
 const AFTERCARE_HEADING = 'Made With Us?'
 const AFTERCARE =
-  'Pieces we craft come with a lifetime warranty against manufacturing defects, plus free polishing and rhodium re-plating. Resizing terms depend on your piece, and we confirm them when you get in touch. Repairs for normal wear are available at reasonable rates.'
+  'Pieces we craft come with a lifetime warranty against manufacturing defects and one free cleaning in the first year. After that, cleaning and repairs are paid services. Resizing terms depend on your piece, and we confirm them when you get in touch.'
 
 const faq: { q: string; a: string }[] = [
   {
@@ -147,7 +147,7 @@ const faq: { q: string; a: string }[] = [
   },
   {
     q: 'Is repair work covered for pieces you made?',
-    a: 'Pieces we craft come with a lifetime warranty against manufacturing defects, plus free polishing and rhodium re-plating. Resizing terms depend on your piece, and we confirm them when you get in touch. Repairs for normal wear are available at reasonable rates.',
+    a: 'Pieces we craft come with a lifetime warranty against manufacturing defects and one free cleaning in the first year. After that, cleaning and repairs are paid services. Resizing terms depend on your piece, and we confirm them when you get in touch.',
   },
   {
     q: 'Can you fix or refit my grillz?',
