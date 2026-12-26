@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Sanity images are served via cdn.sanity.io. Appending width/format params
@@ -49,6 +50,201 @@ type Props = {
   categories: string[]
 }
 
+type ViewerSlide = { kind: 'image'; src: string } | { kind: 'video'; url: string; poster?: string }
+
+/** Small round button, bottom right of a card, that opens the full screen viewer. */
+function ExpandButton({ name, onOpen }: { name: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        onOpen()
+      }}
+      aria-label={`Open ${name} full screen`}
+      aria-haspopup="dialog"
+      className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-soft-black/70 hover:bg-soft-black text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/60"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    </button>
+  )
+}
+
+/**
+ * Full screen viewer for one piece. Shows each photo or the video whole
+ * (object-contain) at any screen size, keeps the piece's slides, and closes
+ * with the close button, Escape or a tap on the backdrop. Focus moves into
+ * the dialog, Tab stays inside it, and focus returns to the plus button on
+ * close. Page scrolling is locked while it is open.
+ */
+function PortfolioViewer({
+  name,
+  slides,
+  startIndex,
+  onClose,
+}: {
+  name: string
+  slides: ViewerSlide[]
+  startIndex: number
+  onClose: () => void
+}) {
+  const [index, setIndex] = useState(startIndex)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const closeRef = useRef<HTMLButtonElement | null>(null)
+  const touchX = useRef<number | null>(null)
+  const total = slides.length
+  const go = (n: number) => setIndex(((n % total) + total) % total)
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const opener = document.activeElement as HTMLElement | null
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    return () => {
+      document.body.style.overflow = prevOverflow
+      opener?.focus?.()
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      } else if (e.key === 'ArrowRight' && total > 1) {
+        go(index + 1)
+      } else if (e.key === 'ArrowLeft' && total > 1) {
+        go(index - 1)
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const f = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>('button, video[controls], [href], [tabindex]:not([tabindex="-1"])')
+        )
+        if (f.length === 0) return
+        const first = f[0]
+        const last = f[f.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const slide = slides[index]
+  const navBtn =
+    'absolute top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-2xl leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-white/70'
+
+  return createPortal(
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${name}, full screen`}
+      className="fixed inset-0 z-[100] bg-black/95 flex flex-col"
+      onClick={onClose}
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0]?.clientX ?? null
+      }}
+      onTouchEnd={(e) => {
+        const start = touchX.current
+        touchX.current = null
+        const end = e.changedTouches[0]?.clientX
+        if (start == null || end == null || total < 2) return
+        const dx = end - start
+        if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1))
+      }}
+    >
+      <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6 sm:pt-5 text-white" onClick={(e) => e.stopPropagation()}>
+        <span className="text-sm font-semibold tracking-wide" aria-live="polite">
+          {total > 1 ? `${index + 1} of ${total}` : ''}
+        </span>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close full screen view"
+          className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white/70"
+        >
+          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="relative flex-1 min-h-0 flex items-center justify-center px-3 py-3 sm:px-16 sm:py-4">
+        <div className="relative w-full h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+          {slide.kind === 'image' ? (
+            <img
+              key={slide.src}
+              src={buildSanitySrc(slide.src, 2000)}
+              alt={`${name}, image ${index + 1} of ${total}`}
+              className="max-w-full max-h-full w-auto h-auto object-contain select-none"
+            />
+          ) : (
+            <video
+              key={slide.url}
+              src={slide.url}
+              poster={slide.poster ? buildSanitySrc(slide.poster, 1200) : undefined}
+              muted
+              loop
+              playsInline
+              autoPlay={!reducedMotion}
+              controls
+              aria-label={`${name} video`}
+              className="max-w-full max-h-full w-auto h-auto object-contain"
+            />
+          )}
+        </div>
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                go(index - 1)
+              }}
+              aria-label="Previous slide"
+              className={`${navBtn} left-2 sm:left-4`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                go(index + 1)
+              }}
+              aria-label="Next slide"
+              className={`${navBtn} right-2 sm:right-4`}
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
+
+      <p
+        className="px-6 pb-5 pt-1 text-center text-white text-base sm:text-lg font-semibold leading-tight text-balance"
+        style={{ fontFamily: 'var(--font-heading)' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {name}
+      </p>
+    </div>,
+    document.body
+  )
+}
+
 /**
  * Single portfolio card. Visually identical to the original single-image card
  * — same border, aspect-square, hover overlay. The only new behaviour kicks
@@ -67,6 +263,7 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   const [index, setIndex] = useState(0)
   const [isVisible, setIsVisible] = useState(false)
   const [pauseUntil, setPauseUntil] = useState(0)
+  const [viewerOpen, setViewerOpen] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
 
   // IntersectionObserver — only count as "visible" while at least 25% of the
@@ -87,14 +284,14 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
 
   // Auto-advance every 3s while visible. Manual navigation pauses for 6s.
   useEffect(() => {
-    if (!isCarousel || !isVisible) return
+    if (!isCarousel || !isVisible || viewerOpen) return
     const tick = () => {
       if (Date.now() < pauseUntil) return
       setIndex((i) => (i + 1) % total)
     }
     const id = window.setInterval(tick, 3000)
     return () => window.clearInterval(id)
-  }, [isCarousel, isVisible, total, pauseUntil])
+  }, [isCarousel, isVisible, total, pauseUntil, viewerOpen])
 
   const goTo = (next: number) => {
     setIndex(((next % total) + total) % total)
@@ -122,9 +319,9 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name — identical to original */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pr-14 pointer-events-none">
           <h3
-            className="text-lg font-semibold text-white leading-tight"
+            className="text-lg font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {item.name}
@@ -179,7 +376,17 @@ function PhotoPortfolioCard({ item }: { item: PortfolioGridItem }) {
             </div>
           </>
         )}
+
+        <ExpandButton name={item.name} onOpen={() => setViewerOpen(true)} />
       </div>
+      {viewerOpen && (
+        <PortfolioViewer
+          name={item.name}
+          slides={images.map((src) => ({ kind: 'image' as const, src }))}
+          startIndex={index}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
     </div>
   )
 }
@@ -219,6 +426,7 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
   const [isNear, setIsNear] = useState(false)
   const [pauseUntil, setPauseUntil] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [viewerOpen, setViewerOpen] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const touchX = useRef<number | null>(null)
@@ -258,27 +466,27 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
 
   // Auto-advance like the photo cards, but hold on the video slide.
   useEffect(() => {
-    if (!isVisible || index === VIDEO_INDEX) return
+    if (!isVisible || index === VIDEO_INDEX || viewerOpen) return
     const tick = () => {
       if (Date.now() < pauseUntil) return
       setIndex((i) => (i === VIDEO_INDEX ? i : (i + 1) % total))
     }
     const id = window.setInterval(tick, 3000)
     return () => window.clearInterval(id)
-  }, [isVisible, index, total, pauseUntil])
+  }, [isVisible, index, total, pauseUntil, viewerOpen])
 
   // Play only while the video slide is active and the card is on screen.
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    if (index === VIDEO_INDEX && isVisible && isNear && !reducedMotion) {
+    if (index === VIDEO_INDEX && isVisible && isNear && !reducedMotion && !viewerOpen) {
       v.play().catch(() => {
         /* autoplay refused: the poster stays */
       })
     } else {
       v.pause()
     }
-  }, [index, isVisible, isNear, reducedMotion])
+  }, [index, isVisible, isNear, reducedMotion, viewerOpen])
 
   const goTo = (next: number) => {
     setIndex(((next % total) + total) % total)
@@ -376,9 +584,9 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
         </div>
 
         {/* Hover overlay with name, same as the photo card */}
-        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-soft-black/90 via-soft-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pr-14 pointer-events-none">
           <h3
-            className="text-lg font-semibold text-white leading-tight"
+            className="text-lg font-semibold text-white leading-tight text-balance"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {item.name}
@@ -434,7 +642,21 @@ function VideoPortfolioCard({ item }: { item: PortfolioGridItem }) {
             />
           ))}
         </div>
+
+        <ExpandButton name={item.name} onOpen={() => setViewerOpen(true)} />
       </div>
+      {viewerOpen && (
+        <PortfolioViewer
+          name={item.name}
+          slides={slides.map((sl) =>
+            sl.kind === 'video'
+              ? { kind: 'video' as const, url: video.url, poster: video.poster ?? photos[0] }
+              : sl
+          )}
+          startIndex={index}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
     </div>
   )
 }
