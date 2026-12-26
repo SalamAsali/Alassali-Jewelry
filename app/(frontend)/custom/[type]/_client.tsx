@@ -697,6 +697,11 @@ function LandingPage({ type, city, landing }: { type: string; city: City; landin
                     {page.name} →
                   </NextLink>
                 ))}
+                {/* Repair page link sits outside landing.relatedPages so a CMS
+                    override of that list cannot drop it. */}
+                <NextLink href="/jewelry-repair-toronto" className="text-glacier-grey text-sm font-medium hover:text-glacier-grey-light hover:underline transition-all">
+                  Jewelry Repair →
+                </NextLink>
               </div>
             </motion.div>
           </div>
@@ -1571,7 +1576,7 @@ function GeneralHub() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: MapPin, title: 'Made in Toronto', body: 'Designed, cast, set, and finished entirely in-house in our Toronto studio.' },
-              { icon: ShieldCheck, title: 'Lifetime Guarantee', body: 'Free polishing, rhodium re-plating, and resizing for life on every piece.' },
+              { icon: ShieldCheck, title: 'Lifetime Guarantee', body: 'One free cleaning in the first year on every piece.' },
               { icon: Diamond, title: 'GIA-Graded Diamonds', body: 'Conflict-free natural and lab-grown diamonds, graded to GIA standards.' },
               { icon: Star, title: '5.0 on Google', body: '5-star rated by clients across the Greater Toronto Area.' },
             ].map(({ icon: Icon, title, body }) => (
