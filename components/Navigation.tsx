@@ -33,8 +33,8 @@ export default function Navigation(props?: NavigationProps) {
 
   // Two service pages shown under the 8 category boxes (2x2 boxes each on desktop).
   const serviceMenu = [
-    { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: Wrench, blurb: 'Resizing, stone tightening, chain repair, cleaning and polishing' },
-    { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: Gem, blurb: 'Natural and lab-grown diamonds and gemstones, set by hand' },
+    { name: 'Jewelry Repairs & Cleaning', path: '/jewelry-repair-toronto', icon: Wrench, blurb: 'Resizing, repairs, cleaning and polishing' },
+    { name: 'Diamond Setting', path: '/diamond-setting-toronto', icon: Gem, blurb: 'Diamonds and gemstones, set by hand' },
   ]
 
   const chainsMenu = {
@@ -122,7 +122,7 @@ export default function Navigation(props?: NavigationProps) {
                         role="menu"
                         aria-label="Bespoke custom jewelry menu"
                       >
-                        <div className="grid grid-cols-4 gap-3 auto-rows-fr">
+                        <div className="grid grid-cols-4 gap-3">
                           {bespokeMenu.map((item) => (
                             <Link
                               key={item.name}
@@ -150,17 +150,17 @@ export default function Navigation(props?: NavigationProps) {
                             <Link
                               key={name}
                               href={path}
-                              className="group relative col-span-2 row-span-2 rounded-lg p-6 bg-white border-2 border-soft-black hover:border-glacier-grey transition-all duration-300 hover:scale-[1.03] flex"
+                              className="group relative col-span-2 h-[68px] rounded-lg px-4 bg-white border-2 border-soft-black hover:border-glacier-grey transition-all duration-300 hover:scale-[1.03] flex items-center"
                               onClick={() => setOpenDropdown(null)}
                               role="menuitem"
                             >
                               <div className="absolute inset-0 bg-glacier-grey/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
-                              <div className="relative z-10 m-auto text-center">
-                                <Icon className="w-14 h-14 mx-auto mb-4 text-soft-black group-hover:scale-110 transition-transform" strokeWidth={1.5} aria-hidden="true" />
-                                <span className="text-base font-bold text-soft-black group-hover:text-glacier-grey block mb-1 text-balance">
-                                  {name}
+                              <div className="relative z-10 flex items-center gap-3 text-left">
+                                <Icon className="w-8 h-8 shrink-0 text-soft-black group-hover:scale-110 transition-transform" strokeWidth={1.5} aria-hidden="true" />
+                                <span>
+                                  <span className="text-sm font-bold text-soft-black group-hover:text-glacier-grey block leading-tight">{name}</span>
+                                  <span className="text-[11px] text-warm-gray block leading-tight mt-0.5">{blurb}</span>
                                 </span>
-                                <span className="text-xs text-warm-gray block text-balance">{blurb}</span>
                               </div>
                             </Link>
                           ))}
