@@ -90,7 +90,7 @@ export const SITE_CONFIG = {
   ],
 
   social: {
-    instagram: 'https://www.instagram.com/alassalijewelry/',
+    instagram: 'https://www.instagram.com/alasalijewelry/',
     tiktok: 'https://www.tiktok.com/@alassalijewelry',
     facebook: 'https://www.facebook.com/alassalijewelry/',
     etsy: 'https://www.etsy.com/ca/shop/AlassaliJewelrStudio',
